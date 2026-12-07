@@ -302,7 +302,7 @@ Copyright (c) 2012 - Jeremy Long
                         <dependency>
                             <groupId>com.puppycrawl.tools</groupId>
                             <artifactId>checkstyle</artifactId>
-                            <version>9.3</version>
+                            <version>14.5.0</version>
                         </dependency>
                     </dependencies>
                 </plugin>
