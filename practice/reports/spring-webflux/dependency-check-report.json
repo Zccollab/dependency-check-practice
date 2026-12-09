@@ -1,0 +1,120 @@
+{
+  "reportSchema" : "1.1",
+  "scanInfo" : {
+    "engineVersion" : "13.0.1-SNAPSHOT",
+    "dataSource" : [ {
+      "name" : "NVD API Last Checked",
+      "timestamp" : "2026-12-08T10:16:35+08"
+    }, {
+      "name" : "NVD API Last Modified",
+      "timestamp" : "2026-12-08T02:06:56Z"
+    } ]
+  },
+  "projectInfo" : {
+    "name" : "EXP-01 Spring WebFlux",
+    "reportDate" : "2026-12-08T04:01:26.333461800Z",
+    "credits" : {
+      "NVD" : "This product uses the NVD API but is not endorsed or certified by the NVD. This report contains data retrieved from the National Vulnerability Database: https://nvd.nist.gov",
+      "CISA" : "This report may contain data retrieved from the CISA Known Exploited Vulnerability Catalog: https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "NPM" : "This report may contain data retrieved from the Github Advisory Database (via NPM Audit API): https://github.com/advisories/",
+      "RETIREJS" : "This report may contain data retrieved from the RetireJS community: https://retirejs.github.io/retire.js/",
+      "OSSINDEX" : "This report may contain data retrieved from the Sonatype Guide OSS Index API: https://www.sonatype.com/products/sonatype-guide/oss-index-users"
+    }
+  },
+  "dependencies" : [ {
+    "isVirtual" : false,
+    "fileName" : "spring-webflux-6.2.12.jar",
+    "filePath" : "D:\\实习\\sca-experiments\\experiment-01\\samples\\spring-webflux-6.2.12.jar",
+    "md5" : "a0c5f130d0f746b1f4ba583042cd526e",
+    "sha1" : "60e6ed918f565288a7f809201ce91baab2a302ef",
+    "sha256" : "5f7205d786faa31ecd95bb0f1efca0ff0d386c0fcd9dae64e2bb1ff87308581e",
+    "evidenceCollected" : {
+      "vendorEvidence" : [ {
+        "type" : "vendor",
+        "confidence" : "HIGH",
+        "source" : "file",
+        "name" : "name",
+        "value" : "spring-webflux"
+      }, {
+        "type" : "vendor",
+        "confidence" : "HIGHEST",
+        "source" : "hint analyzer",
+        "name" : "vendor",
+        "value" : "pivotal software"
+      }, {
+        "type" : "vendor",
+        "confidence" : "LOW",
+        "source" : "jar",
+        "name" : "package name",
+        "value" : "reactive"
+      }, {
+        "type" : "vendor",
+        "confidence" : "LOW",
+        "source" : "jar",
+        "name" : "package name",
+        "value" : "springframework"
+      }, {
+        "type" : "vendor",
+        "confidence" : "LOW",
+        "source" : "jar",
+        "name" : "package name",
+        "value" : "web"
+      }, {
+        "type" : "vendor",
+        "confidence" : "MEDIUM",
+        "source" : "Manifest",
+        "name" : "automatic-module-name",
+        "value" : "spring.webflux"
+      } ],
+      "productEvidence" : [ {
+        "type" : "product",
+        "confidence" : "HIGH",
+        "source" : "file",
+        "name" : "name",
+        "value" : "spring-webflux"
+      }, {
+        "type" : "product",
+        "confidence" : "LOW",
+        "source" : "jar",
+        "name" : "package name",
+        "value" : "reactive"
+      }, {
+        "type" : "product",
+        "confidence" : "LOW",
+        "source" : "jar",
+        "name" : "package name",
+        "value" : "web"
+      }, {
+        "type" : "product",
+        "confidence" : "MEDIUM",
+        "source" : "Manifest",
+        "name" : "automatic-module-name",
+        "value" : "spring.webflux"
+      }, {
+        "type" : "product",
+        "confidence" : "HIGH",
+        "source" : "Manifest",
+        "name" : "Implementation-Title",
+        "value" : "spring-webflux"
+      } ],
+      "versionEvidence" : [ {
+        "type" : "version",
+        "confidence" : "HIGH",
+        "source" : "file",
+        "name" : "version",
+        "value" : "6.2.12"
+      }, {
+        "type" : "version",
+        "confidence" : "HIGH",
+        "source" : "Manifest",
+        "name" : "Implementation-Version",
+        "value" : "6.2.12"
+      } ]
+    },
+    "vulnerabilityIds" : [ {
+      "id" : "cpe:2.3:a:pivotal_software:spring_framework:6.2.12:*:*:*:*:*:*:*",
+      "confidence" : "HIGH",
+      "url" : "https://nvd.nist.gov/vuln/search?sortOrder=3&sortDirection=2&cpeFilterMode=applicability&resultType=records&cpeName=cpe%3A2.3%3Aa%3Apivotal_software%3Aspring_framework%3A6.2.12%3A%2A%3A%2A%3A%2A%3A%2A%3A%2A%3A%2A%3A%2A"
+    } ]
+  } ]
+}
