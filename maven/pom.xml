@@ -28,7 +28,7 @@ Copyright (c) 2013 Jeremy Long. All Rights Reserved.
     <description>dependency-check-maven is a Maven Plugin that uses dependency-check-core to detect publicly disclosed vulnerabilities associated with the project's dependencies. The plugin will generate a report listing the dependency, any identified Common Platform Enumeration (CPE) identifiers, and the associated Common Vulnerability and Exposure (CVE) entries.</description>
     <inceptionYear>2013</inceptionYear>
     <properties>
-        <maven.api.version>3.8.1</maven.api.version>
+        <maven.api.version>3.10.3</maven.api.version>
 
         <toolchain.jdk.test.home>${java.home}</toolchain.jdk.test.home>
     </properties>
