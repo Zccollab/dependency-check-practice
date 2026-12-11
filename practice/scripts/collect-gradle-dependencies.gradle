@@ -1,0 +1,81 @@
+allprojects {
+
+    afterEvaluate { p ->
+
+        if (p.configurations.findByName("runtimeClasspath") != null) {
+
+            p.tasks.create(name: "collectScaDependencies") {
+
+                doLast {
+
+                    def config = p.configurations.runtimeClasspath
+
+                    def resolved = config.resolvedConfiguration
+
+                    def artifacts = resolved.resolvedArtifacts
+
+                    def directModules = resolved.firstLevelModuleDependencies.collect {
+                        "${it.moduleGroup}:${it.moduleName}:${it.moduleVersion}".toString()
+                    } as Set
+
+                    def allDir = new File(
+                        p.buildDir, "all-dependencies"
+                    )
+
+                    def directDir = new File(
+                        p.buildDir, "direct-dependencies"
+                    )
+
+                    allDir.mkdirs()
+                    directDir.mkdirs()
+
+                    def directCount = 0
+                    def totalCount = 0
+                    def copiedNames = [] as Set
+
+                    artifacts.each { artifact ->
+
+                        def id = artifact.moduleVersion.id
+
+                        def gav = "${id.group}:${id.name}:${id.version}".toString()
+
+                        if (artifact.file.name.endsWith(".jar")) {
+
+                            if (!copiedNames.add(artifact.file.name)) {
+                                throw new GradleException(
+                                    "Duplicate filename: ${artifact.file.name}"
+                                )
+                            }
+
+                            p.copy {
+                                from artifact.file
+                                into allDir
+                            }
+
+                            totalCount++
+
+                            def type = "Transitive-only"
+
+                            if (directModules.contains(gav)) {
+
+                                p.copy {
+                                    from artifact.file
+                                    into directDir
+                                }
+
+                                directCount++
+                                type = "Direct"
+                            }
+
+                            println "SCA_DEP|${id.group}|${id.name}|${id.version}|${artifact.file.name}|${type}"
+                        }
+                    }
+
+                    println "TOTAL_JARS=${totalCount}"
+                    println "DIRECT_JARS=${directCount}"
+                    println "TRANSITIVE_JARS=${totalCount - directCount}"
+                }
+            }
+        }
+    }
+}

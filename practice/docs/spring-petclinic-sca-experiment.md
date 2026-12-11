@@ -32,613 +32,6 @@
 
 本文采用实际存在的 `experiment-03` 路径，不要求重新创建 experiment-02 或移动项目。实验编号与早期规划不同，以实际目录为准。
 
-## 3. 实验流程总览
-
-```mermaid
-flowchart TD
-    A[获取官方开源项目] --> B[固定 Git Commit]
-    B --> C[阅读 POM 和解析 Maven 依赖树]
-    C --> D[区分直接依赖和传递依赖]
-    D --> E[确定已知漏洞验证目标]
-    E --> F[复制全部运行依赖 JAR]
-    F --> G[Dependency-Check CLI 批量扫描]
-    G --> H[JSON 和 HTML 报告]
-    H --> I[统计漏洞与验证输入文件覆盖]
-    I --> J[核对 CVE 与分析日志]
-    J --> K[记录结论和待验证事项]
-```
-
-Maven 负责解析依赖关系和收集文件，Dependency-Check CLI 负责分析实际文件、识别组件并匹配漏洞。这里没有使用 Dependency-Check Maven Plugin，也没有启动 PetClinic 应用。
-
-## 4. 创建实验目录并下载项目
-
-**目的：** 建立独立实验环境，避免修改 Dependency-Check 自身源码仓库。
-
-以下命令用于从零复现；已经下载项目时不要重复 clone。
-
-```powershell
-$exp = 'D:\实习\sca-experiments\experiment-03'
-New-Item -ItemType Directory -Force "$exp\reports" | Out-Null
-Set-Location $exp
-git clone https://github.com/spring-projects/spring-petclinic.git
-Set-Location "$exp\spring-petclinic"
-Get-ChildItem -Force
-```
-
-- `New-Item` 创建报告目录及不存在的父目录。
-- `git clone` 自动创建项目源码目录。
-- `Get-ChildItem -Force` 查看普通文件及隐藏文件，确认 `pom.xml`、`mvnw.cmd`、`.mvn` 和 `src`。
-
-**实际结果：** 项目已下载成功，实际路径为 `D:\实习\sca-experiments\experiment-03\spring-petclinic`。
-
-## 5. 固定项目历史版本
-
-**目的：** 使实验可复现，避免默认分支后续更新导致依赖版本改变，并选择可能存在明确已知漏洞的历史依赖。
-
-本次实际执行过的命令：
-
-```powershell
-git tag --sort=-creatordate
-git log --before="2024-07-01" -10 --oneline
-$commit = git rev-list -1 --before="2024-07-01" HEAD
-git checkout --detach $commit
-git log -1 --format="%H %ad %s" --date=iso
-git log -1 --format="%H %ad %s" --date=iso |
-    Out-File ..\reports\project-version.txt -Encoding UTF8
-```
-
-复现实验时，直接使用已知完整 Commit 更可靠：
-
-```powershell
-git checkout --detach d8fcd11e677102a795326ef73df09b50a646f849
-```
-
-`git log` 用于查看历史；`rev-list` 用于选择历史提交；`checkout --detach` 固定工作树到具体提交，不创建或修改分支。历史截止日期是实验设计选择，并非官方规定。
-
-**实际输出：**
-
-```text
-HEAD is now at d8fcd11 Upgrade to Maven 3.9.7
-d8fcd11e677102a795326ef73df09b50a646f849 2024-05-26 20:16:44 +0200 Upgrade to Maven 3.9.7
-```
-
-## 6. 阅读 pom.xml 与检查 Maven 环境
-
-**目的：** 理解项目的构建配置和依赖声明，并确保 Maven 可运行。
-
-```powershell
-code pom.xml
-Get-Content pom.xml -TotalCount 100
-Get-Content .\.mvn\wrapper\maven-wrapper.properties
-java -version
-.\mvnw.cmd -version
-```
-
-| POM 元素 | 作用 |
-| --- | --- |
-| `parent` | 继承父项目配置，例如 Spring Boot 的依赖管理 |
-| `groupId` / `artifactId` / `version` | Maven 项目坐标 |
-| `properties` | Java 版本及其他配置属性 |
-| `dependencies` | 声明依赖 |
-| `dependencyManagement` | 管理依赖版本，并不自动引入所有声明的组件 |
-| `build` / `plugins` | 构建过程及插件配置 |
-
-Maven Wrapper 使用项目指定的 Maven 发行版，不要求全局安装相同版本 Maven。运行第三方项目的 Wrapper 和 Maven 插件前应检查来源与配置；本实验不需要执行应用、安装数据库或编译业务代码。
-
-**实际结果：** POM 已打开，后续依赖树已成功获得；Java/Maven 版本命令的实际输出尚未提供。
-
-## 7. 生成并保存 Maven 依赖树
-
-**目的：** 获取实际解析出的组件版本、scope 和层级，而不是只看 POM 中声明的名称。
-
-在 PetClinic 目录运行：
-
-```powershell
-.\mvnw.cmd dependency:tree "-Dscope=runtime" "-DoutputFile=../reports/dependency-tree.txt"
-Get-Content ..\reports\dependency-tree.txt
-```
-
-补充保存有效 POM（推荐，实际生成情况待确认）：
-
-```powershell
-.\mvnw.cmd help:effective-pom "-Doutput=../reports/effective-pom.xml"
-```
-
-`dependency:tree` 展示解析后的依赖关系；`scope=runtime` 对应运行所需的 compile 和 runtime 依赖。Effective POM 展示继承和属性解析后的配置。
-
-### 7.1 如何阅读依赖树
-
-本次实际依赖树节选：
-
-```text
-org.springframework.samples:spring-petclinic:jar:3.3.0-SNAPSHOT
-+- org.springframework.boot:spring-boot-starter-web:jar:3.3.0:compile
-|  +- org.springframework.boot:spring-boot-starter-tomcat:jar:3.3.0:compile
-|  |  +- org.apache.tomcat.embed:tomcat-embed-core:jar:10.1.24:compile
-|  |  \- org.apache.tomcat.embed:tomcat-embed-websocket:jar:10.1.24:compile
-|  +- org.springframework:spring-web:jar:6.1.8:compile
-|  \- org.springframework:spring-webmvc:jar:6.1.8:compile
-|     \- org.springframework:spring-expression:jar:6.1.8:compile
-```
-
-无缩进的 `+-` 或 `\-` 是根项目的直接依赖；缩进一层或更多是传递依赖。`\-` 只表示同层最后一个节点，不表示依赖类型。
-
-坐标格式一般为 `groupId:artifactId:type:version:scope`。例如 `org.apache.tomcat.embed:tomcat-embed-core:jar:10.1.24:compile`。
-
-### 7.2 直接依赖列表（实际依赖树）
-
-| Artifact ID | Version |
-| --- | --- |
-| spring-boot-starter-actuator | 3.3.0 |
-| spring-boot-starter-cache | 3.3.0 |
-| spring-boot-starter-data-jpa | 3.3.0 |
-| spring-boot-starter-web | 3.3.0 |
-| spring-boot-starter-validation | 3.3.0 |
-| spring-boot-starter-thymeleaf | 3.3.0 |
-| h2 | 2.2.224 |
-| mysql-connector-j | 8.3.0 |
-| postgresql | 42.7.3 |
-| cache-api | 1.1.1 |
-| caffeine | 3.1.8 |
-| bootstrap | 5.3.3 |
-| font-awesome | 4.7.0 |
-| jakarta.xml.bind-api | 4.0.2 |
-
-### 7.3 自动统计依赖树
-
-```powershell
-$tree = Get-Content ..\reports\dependency-tree.txt
-$direct = @($tree | Select-String '^(\+-|\\-)').Count
-$total = @($tree | Select-String '(\+-|\\-)').Count
-$transitive = $total - $direct
-"Direct dependencies: $direct"
-"Transitive dependencies: $transitive"
-"Total dependency tree entries: $total"
-```
-
-这里统计的是树中显示的条目，不是报告记录或 JAR 文件数量。当前已确认14个直接依赖。此前提供的依赖树文本与88个实际输入 JAR 并非已经证明一一对应，因此不直接使用 `88 - 14` 作为已验证的传递依赖数量。
-
-## 8. 建立预期漏洞验证目标
-
-**目的：** 在扫描前建立独立的已知漏洞预期，避免将工具自身输出当成正确性的唯一依据。
-
-从实际依赖树选取 Tomcat：
-
-```powershell
-Get-Content ..\reports\dependency-tree.txt |
-    Select-String 'tomcat-embed-core|spring-web|jackson|postgresql'
-```
-
-| 项目 | 内容 |
-| --- | --- |
-| Maven 坐标 | org.apache.tomcat.embed:tomcat-embed-core |
-| 实际版本 | 10.1.24 |
-| 依赖类型 | 传递依赖 |
-| 目标漏洞 | CVE-2024-50379 |
-| Tomcat 10.1.x 受影响范围 | 10.1.0-M1 至 10.1.33 |
-| 修复版本 | 10.1.34 |
-
-核对来源：[Apache Tomcat 官方安全公告](https://tomcat.apache.org/security-10.html)、[NVD CVE-2024-50379](https://nvd.nist.gov/vuln/detail/CVE-2024-50379)。NVD 的完整 CPE 配置应保存证据截图或记录，当前未提供该项实际截图。
-
-预期：在全部依赖扫描中，目标 CVE 应出现在 Tomcat 对应报告记录中。此目标只是阳性验证用例，并非限制扫描范围。组件版本受影响不等于 PetClinic 满足漏洞利用条件。
-
-## 9. 收集项目全部运行依赖 JAR
-
-**目的：** 将 Maven 已解析的第三方依赖转换成 CLI 能直接读取的实际文件集合。
-
-在 PetClinic 目录运行：
-
-```powershell
-.\mvnw.cmd dependency:copy-dependencies `
-    "-DincludeScope=runtime" `
-    "-DexcludeTransitive=false" `
-    "-DoutputDirectory=target/all-dependencies"
-```
-
-| 参数 | 作用 |
-| --- | --- |
-| dependency:copy-dependencies | 解析并复制依赖文件 |
-| includeScope=runtime | 包含 compile 与 runtime 依赖 |
-| excludeTransitive=false | 包含传递依赖 |
-| outputDirectory | 指定输出目录，Maven 自动创建 |
-
-检查文件数量和目标 JAR：
-
-```powershell
-$jars = @(Get-ChildItem .\target\all-dependencies -File -Filter *.jar)
-$jars.Count
-Get-Item .\target\all-dependencies\tomcat-embed-core-10.1.24.jar
-$jars | Select-Object Name, Length |
-    Export-Csv ..\reports\dependency-files.csv -NoTypeInformation -Encoding UTF8
-```
-
-**实际结果：** 输入目录包含88个 JAR。CSV 是否已保存尚未提供证据。
-
-注意：复现时使用新的空输出目录，避免旧 JAR 残留影响统计；无需运行 `mvn package` 或启动业务服务。若要验证依赖收集是否完整，还应将 Maven 解析清单与实际 JAR 逐项对照，而不仅比较数量。
-
-## 10. 执行 Dependency-Check CLI 批量扫描
-
-**目的：** 验证工具对真实项目多个运行依赖的组件识别、漏洞匹配和报告生成能力。
-
-```powershell
-Set-Location 'D:\实习\DependencyCheck'
-.\cli\target\release\bin\dependency-check.bat `
-    --project "Spring PetClinic Full Runtime Dependencies" `
-    --scan "D:\实习\sca-experiments\experiment-03\spring-petclinic\target\all-dependencies" `
-    --data "D:\实习\dependency-check-data" `
-    --noupdate `
-    --format HTML `
-    --format JSON `
-    --prettyPrint `
-    --out "D:\实习\sca-experiments\experiment-03\reports" `
-    --log "D:\实习\sca-experiments\experiment-03\reports\scan.log"
-```
-
-扫描结束后立即记录原生程序退出码（本次未提供，后续复现时执行）：
-
-```powershell
-$scanExitCode = $LASTEXITCODE
-"Scan exit code: $scanExitCode"
-```
-
-| 参数 | 功能 |
-| --- | --- |
-| --project | 设置报告项目名称 |
-| --scan | 扫描整个依赖目录，而非单个 JAR |
-| --data | 复用前期初始化的本地数据库目录 |
-| --noupdate | 禁止自动更新漏洞等数据，不代表完全离线 |
-| --format HTML / JSON | 同时生成供人阅读和程序解析的报告 |
-| --prettyPrint | 格式化结构化报告 |
-| --out | 报告输出目录 |
-| --log | 运行日志路径 |
-
-**实际结果：** JSON 报告已成功生成并可读取，已检出漏洞。HTML 文件打开情况、退出码、扫描总耗时待记录。
-
-### 10.1 扫描耗时较长时如何排查
-
-在另一个 PowerShell 窗口查看日志，不必先中断扫描：
-
-```powershell
-Get-Content 'D:\实习\sca-experiments\experiment-03\reports\scan.log' -Tail 30 -Wait
-```
-
-`-Wait` 持续显示新增日志；在日志查看窗口按 Ctrl+C 只停止日志查看。Central Analyzer 等分析器可能访问外部服务，但本次耗时原因尚未通过日志确认，不能直接归因于网络或某一分析器。不要为了加速擅自关闭分析器，否则会改变实验配置并可能影响匹配结果。
-
-## 11. 读取 JSON 并统计扫描结果
-
-**目的：** 将扫描报告转化为可复核的数据，区分依赖记录、漏洞记录与去重 CVE。
-
-```powershell
-$exp = 'D:\实习\sca-experiments\experiment-03'
-$report = Get-Content "$exp\reports\dependency-check-report.json" -Encoding UTF8 -Raw |
-    ConvertFrom-Json
-
-$dependencies = @($report.dependencies)
-$vulnerable = @($dependencies | Where-Object { $_.vulnerabilities })
-$vulnerabilities = @($dependencies.vulnerabilities | Where-Object { $_ })
-
-"Total dependencies: $($dependencies.Count)"
-"Vulnerable dependencies: $($vulnerable.Count)"
-"Vulnerability records: $($vulnerabilities.Count)"
-"Unique CVEs: $(@($vulnerabilities.name | Where-Object { $_ -match '^CVE-' } | Sort-Object -Unique).Count)"
-
-$report.dependencies.vulnerabilities |
-    Group-Object severity | Select-Object Name, Count
-```
-
-`Get-Content -Encoding UTF8 -Raw` 将 JSON 作为完整 UTF-8 文本读取，避免中文路径乱码；`ConvertFrom-Json` 将文本转换为可查询对象。
-
-### 11.1 实际结果
-
-| 指标 | 实际值 |
-| --- | ---: |
-| 输入 JAR | 88 |
-| 报告主要依赖记录 | 120 |
-| 存在漏洞的依赖记录 | 10 |
-| 漏洞记录总数 | 124 |
-| 去重 CVE | 109 |
-| CRITICAL | 29 |
-| HIGH | 51 |
-| MEDIUM | 39 |
-| LOW | 5 |
-
-严重程度计数合计为124，与漏洞记录总数一致。HIGH + CRITICAL 为80条，占64.5%。这里统计的是报告记录，不是经过人工确认的独立可利用漏洞数量。
-
-### 11.2 查看每个组件及对应漏洞
-
-```powershell
-$report.dependencies | Where-Object { $_.vulnerabilities } |
-    Select-Object fileName, @{
-        Name='CVEs'; Expression={ $_.vulnerabilities.name -join ', ' }
-    } | Format-List
-```
-
-| 报告组件 | 漏洞记录数 |
-| --- | ---: |
-| jackson-databind-2.17.1.jar | 4 |
-| log4j-api-2.23.1.jar | 3 |
-| postgresql-42.7.3.jar | 1 |
-| spring-boot-3.3.0.jar | 7 |
-| spring-boot-starter-data-jpa-3.3.0.jar | 8 |
-| spring-boot-starter-thymeleaf-3.3.0.jar | 7 |
-| spring-core-6.1.8.jar | 35 |
-| spring-data-jpa-3.3.0.jar | 1 |
-| thymeleaf-3.1.2.RELEASE.jar | 2 |
-| tomcat-embed-core-10.1.24.jar | 56 |
-| **合计** | **124** |
-
-建议导出逐条漏洞记录，便于后续核对（补充操作）：
-
-```powershell
-$rows = foreach ($dep in $report.dependencies) {
-    foreach ($vuln in $dep.vulnerabilities) {
-        [PSCustomObject]@{
-            Component = $dep.fileName
-            CVE = $vuln.name
-            Severity = $vuln.severity
-            Source = $vuln.source
-        }
-    }
-}
-$rows | Export-Csv "$exp\reports\vulnerability-records.csv" -NoTypeInformation -Encoding UTF8
-```
-
-## 12. 验证输入文件记录覆盖率
-
-**目的：** 确认每个实际输入 JAR 都在报告中得到体现，避免仅凭报告条目数量推断扫描完整性。
-
-### 12.1 初次对比（实际执行）
-
-```powershell
-$jars = @(Get-ChildItem "$exp\spring-petclinic\target\all-dependencies" -Filter *.jar -File)
-"Input JARs: $($jars.Count)"
-"Reported dependencies: $($report.dependencies.Count)"
-Compare-Object `
-    -ReferenceObject @($jars.Name | Sort-Object -Unique) `
-    -DifferenceObject @($report.dependencies.fileName | Sort-Object -Unique)
-```
-
-`<=` 表示输入中有但报告主要记录中没有同名条目；`=>` 表示报告中存在额外名称。初次比较发现 Spring、Jackson 等若干 JAR 未作为主要记录出现，另有 Bootstrap、Font Awesome、H2 的内部资源记录，例如：
-
-```text
-bootstrap-5.3.3.jar: bootstrap.bundle.js    =>
-bootstrap-5.3.3.jar: package.json           =>
-h2-2.2.224.jar: data.zip: table.js          =>
-spring-web-6.1.8.jar                       <=
-logback-classic-1.5.6.jar                   <=
-```
-
-不能直接把 `<=` 当作漏扫。报告可能记录归档内部资源，也可能将关联组件放在 `relatedDependencies` 中。
-
-### 12.2 检查关联依赖
-
-```powershell
-$report.dependencies | Where-Object { $_.relatedDependencies } |
-    ForEach-Object {
-        "Main Dependency: $($_.fileName)"
-        $_.relatedDependencies | Select-Object fileName, filePath
-    }
-```
-
-这一步查看主要依赖与关联文件之间的关系。具体合并规则及执行分析器需要结合日志和源码进一步确认。
-
-### 12.3 合并主要记录与关联记录（实际执行）
-
-```powershell
-$mainFiles = @($report.dependencies.fileName)
-$relatedFiles = @(
-    $report.dependencies.relatedDependencies |
-        Where-Object { $_ } |
-        ForEach-Object { $_.fileName }
-)
-$allReportedFiles = @(
-    ($mainFiles + $relatedFiles) |
-        Where-Object { $_ } | Sort-Object -Unique
-)
-$missing = @($jars.Name | Where-Object { $_ -notin $allReportedFiles })
-"Input JARs: $($jars.Count)"
-"Covered JARs: $($jars.Count - $missing.Count)"
-"Missing JARs: $($missing.Count)"
-"Coverage: $([math]::Round(($jars.Count - $missing.Count) / $jars.Count * 100, 2))%"
-$missing
-```
-
-**实际输出：**
-
-```text
-Input JARs: 88
-Covered JARs: 88
-Missing JARs: 0
-Coverage: 100%
-```
-
-覆盖率公式：报告主要记录或关联记录中出现的输入 JAR 名称数量 / 输入 JAR 数量 × 100%。
-
-**结论：** 本次88个输入 JAR 均有对应的报告名称记录。88与120不相等，至少部分原因是归档内部文件记录和关联依赖归类。该指标是按文件名计算的记录覆盖率，不是哈希级身份验证、漏洞检测准确率或整个 Maven 依赖解析完整率。
-
-## 13. 验证组件识别与 CVE 匹配正确性
-
-**目的：** 确认报告中的组件身份、版本和漏洞影响范围是否匹配，而不是只判断有没有漏洞输出。
-
-### 13.1 查看 CPE、PURL 及漏洞数量
-
-```powershell
-$report.dependencies | Select-Object fileName, @{
-    Name='CPE'; Expression={ $_.vulnerabilityIds.id -join ', ' }
-}, @{
-    Name='PURL'; Expression={ $_.packages.id -join ', ' }
-}, @{
-    Name='VulnerabilityCount'; Expression={ @($_.vulnerabilities | Where-Object { $_ }).Count }
-} | Format-Table -AutoSize
-```
-
-CPE 是软件产品标识，用于关联 NVD 等漏洞数据；PURL 是软件包标识，可表达 Maven groupId、artifactId 和版本。没有 CPE 或 PURL 不自动等于漏扫，应结合组件类型、证据和分析器情况判断。
-
-### 13.2 验证预先选定的目标 CVE
-
-```powershell
-$tomcat = $report.dependencies | Where-Object {
-    $_.fileName -eq 'tomcat-embed-core-10.1.24.jar'
-}
-$tomcat.vulnerabilityIds | Select-Object id, confidence
-$tomcat.packages | Select-Object id, confidence
-$tomcat.vulnerabilities | Where-Object {
-    $_.name -eq 'CVE-2024-50379'
-} | Select-Object name, severity, source
-```
-
-**已观察结果：** 用户提供的实际报告漏洞列表中，`tomcat-embed-core-10.1.24.jar` 包含 `CVE-2024-50379`；与预先选定的组件及受影响版本一致。实际 CPE、PURL、漏洞来源与评分字段仍需保存输出证据。
-
-### 13.3 其他组件的抽样验证
-
-以下是根据实际报告选定的核对候选项，不将未经保存原始证据的外部查询结果直接写为验收通过。
-
-| 组件及版本 | 报告 CVE | 核对来源 | 状态 |
-| --- | --- | --- | --- |
-| Tomcat 10.1.24 | CVE-2024-50379 | Apache / NVD | 预期目标已检出，产品版本符合已知公告 |
-| Tomcat 10.1.24 | CVE-2025-24813 | Apache / NVD | 待保存核对证据 |
-| Jackson Databind 2.17.1 | CVE-2026-54512 | GitHub Advisory / NVD | 待核对组件及版本 |
-| PostgreSQL 42.7.3 | CVE-2026-42198 | 官方公告 / NVD | 待核对组件及版本 |
-| Spring Data JPA 3.3.0 | CVE-2026-47834 | Spring 官方公告 / NVD | 待核对组件及版本 |
-| Spring Core 6.1.8 | CVE-2024-38820 | Spring 官方公告 / NVD | 待核对具体关联模块 |
-
-核对顺序：Maven 坐标与版本 → 官方公告受影响组件与版本范围 → NVD CPE 配置 → 报告实际标识和漏洞来源 → 记录通过、未通过或证据不足。若漏洞需要特定配置，应注明条件，不声称应用必然可利用。
-
-抽查已报告漏洞可评价抽样匹配正确性；不能据此计算全部124条记录的精确率，也不能在缺少完整真实漏洞基准的情况下计算召回率。
-
-### 13.4 检查重复 CVE 与关联模块
-
-```powershell
-$report.dependencies | Where-Object { $_.fileName -like 'spring-boot*' } |
-    Select-Object fileName, @{
-        Name='CPE'; Expression={ $_.vulnerabilityIds.id -join ', ' }
-    }, @{
-        Name='PURL'; Expression={ $_.packages.id -join ', ' }
-    } | Format-List
-
-$spring = $report.dependencies | Where-Object { $_.fileName -eq 'spring-core-6.1.8.jar' }
-$spring.relatedDependencies | Select-Object fileName
-```
-
-实际报告存在多个 Spring Boot 记录关联相同 CVE 的现象。可能与产品级 CPE 或依赖归类有关，尚未获得上述命令输出，不能确定具体原因或判定为误报。
-
-## 14. 检查 HTML 报告生成与展示功能
-
-**目的：** 验证报告不仅可由程序读取，也能供开发人员直接浏览和核查。
-
-由于扫描时已指定 `--format HTML`，通常无需再次扫描。
-
-```powershell
-Get-Item "$exp\reports\dependency-check-report.html" |
-    Select-Object Name, Length, LastWriteTime
-Invoke-Item "$exp\reports\dependency-check-report.html"
-```
-
-检查文件存在、大小和修改时间，确认是本次生成的报告；使用默认浏览器打开。核对项目名称、扫描信息、组件列表、关联依赖、CPE/PURL、漏洞详情和目标 CVE，并与 JSON 相同统计口径下的数据比较。
-
-**当前状态：** 已提供检查命令，但尚未收到 HTML 文件存在和正常打开的实际证据，因此此项暂不标记通过。
-
-## 15. 日志分析与异常验证
-
-**目的：** 确定分析器是否运行、是否存在警告和错误，并分析扫描耗时较长的原因。
-
-```powershell
-Get-Content "$exp\reports\scan.log" -Tail 30
-Select-String -Path "$exp\reports\scan.log" -Pattern 'Finished.*Analyzer|Analysis Complete'
-Select-String -Path "$exp\reports\scan.log" -Pattern '\bERROR\b|\bWARN\b'
-Select-String -Path "$exp\reports\scan.log" -Pattern 'Bundling|Merging|related dependency'
-```
-
-可选源码阅读（本地文件存在时）：
-
-```powershell
-code 'D:\实习\DependencyCheck\core\src\main\java\org\owasp\dependencycheck\analyzer\DependencyBundlingAnalyzer.java'
-```
-
-通过日志和源码验证依赖归类机制，而非仅根据报告推断。注意警告不一定意味着扫描失败，但必须记录对功能测试结论的影响。当前尚未获得本次扫描日志的具体耗时与异常输出。
-
-## 16. 功能验证矩阵
-
-| ID | 验证内容 | 实际结果 / 证据 | 状态 |
-| --- | --- | --- | --- |
-| TC-01 | 固定官方测试工程版本 | Git Commit 已记录 | 通过 |
-| TC-02 | Maven 依赖解析 | 已获取运行依赖树，14个直接依赖 | 通过 |
-| TC-03 | 依赖文件收集 | 实际目录88个 JAR；与树完整逐项核对待做 | 部分验证 |
-| TC-04 | 批量扫描 | 已生成120条主要依赖记录 | 通过 |
-| TC-05 | 输入文件记录覆盖 | 88/88，缺失0 | 通过 |
-| TC-06 | 归档内部资源识别 | 报告出现 Bootstrap、H2 等内部资源 | 已观察 |
-| TC-07 | 关联依赖记录 | 合并 relatedDependencies 后覆盖率100% | 通过 |
-| TC-08 | 预期 CVE 检测 | Tomcat 检出 CVE-2024-50379 | 通过（目标用例） |
-| TC-09 | 组件标识与其他 CVE 核对 | 待保存标识及外部公告证据 | 待验证 |
-| TC-10 | 严重程度统计 | 四类合计124，与记录数一致 | 通过 |
-| TC-11 | JSON 报告生成与解析 | 已成功读取并统计 | 通过 |
-| TC-12 | HTML 报告展示 | 待确认文件和浏览器展示 | 待验证 |
-| TC-13 | 日志、异常、耗时 | 待检查实际日志 | 待验证 |
-| TC-14 | 直接/传递依赖对照 | 尚未执行仅直接依赖扫描 | 待验证 |
-
-## 17. 实验结论
-
-本次实验已成功使用 Spring 官方 PetClinic 项目的固定历史提交，完成 Maven 运行依赖解析、88个 JAR 的批量扫描及 JSON 结果分析。报告包含120条主要依赖记录、10条存在漏洞的依赖记录、124条漏洞记录和109个去重 CVE。
-
-通过主要记录与关联记录的合并核对，确认全部88个输入 JAR 均有对应名称记录，记录覆盖率为100%。同时观察到归档内部资源和关联依赖归类现象，解释了报告记录数不能直接等同于输入 JAR 数量。
-
-预先设定的 Tomcat CVE-2024-50379 检测目标已达到。实验支持 Dependency-Check CLI 能够适配该真实 Maven 项目的运行依赖扫描流程，但不能证明全部漏洞匹配均正确，也不能代表所有分析器、报告功能和所有项目类型已经验收通过。
-
-## 18. 后续实验（未执行）
-
-复用同一 PetClinic 提交及数据库，收集仅直接依赖作为对照：
-
-```powershell
-Set-Location "$exp\spring-petclinic"
-.\mvnw.cmd dependency:copy-dependencies `
-    "-DincludeScope=runtime" `
-    "-DexcludeTransitive=true" `
-    "-DoutputDirectory=target/direct-dependencies"
-```
-
-创建单独报告目录，保持其他扫描配置不变：
-
-```powershell
-New-Item -ItemType Directory -Force "$exp\reports-direct" | Out-Null
-Set-Location 'D:\实习\DependencyCheck'
-.\cli\target\release\bin\dependency-check.bat `
-    --project "Spring PetClinic Direct Dependencies" `
-    --scan "$exp\spring-petclinic\target\direct-dependencies" `
-    --data 'D:\实习\dependency-check-data' `
-    --noupdate `
-    --format HTML `
-    --format JSON `
-    --prettyPrint `
-    --out "$exp\reports-direct" `
-    --log "$exp\reports-direct\scan.log"
-```
-
-比较两组输入 JAR、报告记录及目标 CVE，尤其确认 Tomcat JAR 是否仅存在于全部依赖组。这个对照验证的是 Maven 解析传递依赖之后 CLI 对这些文件的检测能力，不是 CLI 自行构建 Maven 依赖树的能力。后续还可开展 Dependency-Check 自身多模块依赖扫描，具体范围以导师要求为准。
-
-## 19. 目录与交付文件
-
-```text
-experiment-03/
-├── spring-petclinic/
-│   ├── pom.xml
-│   ├── mvnw.cmd
-│   └── target/
-│       ├── all-dependencies/      # 本次扫描对象
-│       └── direct-dependencies/   # 后续对照实验
-├── reports/
-│   ├── project-version.txt
-│   ├── dependency-tree.txt
-│   ├── effective-pom.xml         # 待确认
-│   ├── dependency-files.csv      # 待确认
-│   ├── dependency-check-report.json
-│   ├── dependency-check-report.html # 待确认
-│   ├── scan.log
-│   └── vulnerability-records.csv # 可补充
-└── reports-direct/               # 后续对照实验
-```
-
-建议将本文保存到 `DependencyCheck/practice/docs/spring-petclinic-sca-experiment.md`，并保存项目版本、关键输出及报告截图。公开分享前删除或替换本地路径、密钥、公司内部信息等敏感内容；不要上传本地漏洞数据库、未经检查的完整日志或第三方 JAR 集合。
-
 ## 20. 参考资料
 
 - Spring PetClinic 固定提交：https://github.com/spring-projects/spring-petclinic/tree/d8fcd11e677102a795326ef73df09b50a646f849
@@ -650,3 +43,1504 @@ experiment-03/
 - NVD 目标漏洞：https://nvd.nist.gov/vuln/detail/CVE-2024-50379
 
 本文依据本次对话中用户提供的 Git、Maven 和 PowerShell 实际输出整理。未直接读取用户本地 JSON、HTML 或日志文件；新增的核查、导出及对照命令均为可复现步骤，而不是已执行结果。
+
+## NVD 基础漏洞扫描验收记录
+
+### 1. 实验目的
+
+验证 Dependency-Check 对 Spring PetClinic 完整运行时依赖的基础扫描、NVD 漏洞匹配、报告生成以及运行日志记录能力，并为后续依赖对照和 Sonatype OSS Index 对照实验建立基准数据。
+
+### 2. 扫描环境及数据源
+
+| 项目 | 实际结果 |
+|---|---|
+| 实验日期 | 2026-12-09 |
+| Dependency-Check 版本 | 13.0.1-SNAPSHOT |
+| 测试工程 | Spring PetClinic |
+| 项目版本 | 3.3.0-SNAPSHOT |
+| 扫描范围 | 完整运行时依赖 |
+| 漏洞数据来源 | NVD |
+| NVD API Last Checked | 2026-12-08T10:16:35+08 |
+| NVD API Last Modified | 2026-12-08T02:06:56Z |
+| NVD 漏洞记录 | 124 |
+| OSS Index | 未启用 |
+
+### 3. 基础扫描结果
+
+| 指标 | 实际结果 |
+|---|---:|
+| 输入 JAR 数量 | 88 |
+| 主要依赖记录 | 120 |
+| 输入文件记录覆盖率 | 100% |
+| 存在漏洞的主要依赖记录 | 10 |
+| 漏洞记录总数 | 124 |
+| 唯一 CVE 数量 | 109 |
+| Critical | 29 |
+| High | 51 |
+| Medium | 39 |
+| Low | 5 |
+| ERROR 数量 | 0 |
+| WARN 数量 | 5 |
+| 整体分析耗时 | 544秒（9分04秒） |
+
+### 4. 漏洞来源验证
+
+通过解析 Dependency-Check JSON 报告，并按照 vulnerability.source 字段进行分组统计，确认本次实验的124条漏洞记录全部来自 NVD。
+
+本次扫描结果可作为后续启用 Sonatype OSS Index 的对照基准。
+
+### 5. 日志异常分析
+
+本次扫描日志中共发现0条 ERROR 和5条 WARN。
+
+| 警告类型 | 数量 | 影响 |
+|---|---:|---|
+| 缺少 npm lock file | 2 | npm 依赖检测可能存在漏报 |
+| Bootstrap 缺少 node_modules | 1 | npm 相关分析受限 |
+| Font Awesome 缺少 node_modules | 1 | npm 相关分析受限 |
+| OSS Index 缺少认证凭证 | 1 | Sonatype 远程漏洞查询未执行 |
+
+上述警告未阻止当前 NVD 基础漏洞扫描完成，但相关分析器的完整功能仍需单独验证。
+
+### 6. 分析器执行耗时
+
+| Analyzer | 耗时（秒） |
+|---|---:|
+| Archive Analyzer | 1 |
+| File Name Analyzer | 0 |
+| Jar Analyzer | 0 |
+| Central Analyzer | 529 |
+| Node Package Analyzer | 0 |
+| Dependency Merging Analyzer | 0 |
+| Hint Analyzer | 0 |
+| Version Filter Analyzer | 0 |
+| CPE Analyzer | 7 |
+| False Positive Analyzer | 0 |
+| NVD CVE Analyzer | 0 |
+| RetireJS Analyzer | 2 |
+| Vulnerability Suppression Analyzer | 0 |
+| Known Exploited Vulnerability Analyzer | 0 |
+| Dependency Bundling Analyzer | 0 |
+| Unused Suppression Rule Analyzer | 0 |
+| Analysis Complete | 544 |
+
+Central Analyzer 耗时529秒，占整体分析时间约97.24%，是本次实验中最主要的耗时环节。
+
+其具体耗时原因尚需结合网络查询、缓存及详细运行日志进一步分析。
+
+日志中的0秒表示记录的整数秒耗时为0，不代表分析器未执行。
+
+### 7. 功能测试验收
+
+| 编号 | 测试项目 | 预期结果 | 实际结果 | 结论 |
+|---|---|---|---|---|
+| NVD-01 | CLI 基础运行 | 正常执行扫描 | 扫描完成 | PASS |
+| NVD-02 | 本地漏洞数据库 | 能够查询漏洞 | 获得NVD漏洞记录 | PASS |
+| NVD-03 | 批量依赖扫描 | 处理完整运行时依赖 | 输入88个JAR | PASS |
+| NVD-04 | HTML 报告生成 | 生成有效报告 | 已生成 | PASS |
+| NVD-05 | JSON 报告生成 | 正常生成并解析 | 已验证 | PASS |
+| NVD-06 | 已知漏洞检测 | 检出CVE-2024-50379 | 成功检出 | PASS |
+| NVD-07 | 漏洞来源验证 | 明确漏洞数据来源 | 124条均来自NVD | PASS |
+| NVD-08 | 数据库信息读取 | 获得数据源时间信息 | 成功读取 | PASS |
+| NVD-09 | 日志异常检查 | 无影响核心扫描的严重错误 | 0 ERROR，5 WARN | PASS |
+| NVD-10 | 耗时记录 | 获取各分析器执行耗时 | 总分析耗时544秒 | PASS |
+
+### 8. 实验限制
+
+- 原始扫描退出码未记录。
+- 输入文件记录覆盖率不等同于组件识别准确率或漏洞检测准确率。
+- npm 相关分析受到缺少 lock file 和 node_modules 的限制。
+- Sonatype OSS Index 因缺少认证凭证未启用。
+- Central Analyzer 耗时较长，具体原因尚未完成定位。
+- 当前测试仅验证 NVD 基础扫描流程，不代表全部 Analyzer 功能已经通过独立测试。
+
+### 9. 实验结论
+
+Dependency-Check 成功完成 Spring PetClinic 完整运行时依赖的基础扫描，并正常生成 HTML 和 JSON 检测报告。
+
+本次实验共扫描88个 JAR，获得124条 NVD 漏洞记录，涉及109个唯一 CVE，并成功检测预设的已知漏洞 CVE-2024-50379。
+
+运行日志中未发现 ERROR 级别记录，现有5条警告未阻止 NVD 基础扫描完成。
+
+在当前自拟测试范围及验收标准下，NVD 基础漏洞扫描测试通过（PASS）。后续将开展依赖识别对照、依赖树对照、直接与传递依赖对照、OSS Index 功能测试、漏洞匹配及去重验证。
+
+## 依赖识别对照 — SHA256 文件身份验证
+
+### 实验目的
+
+通过对比 Maven 收集的实际 JAR 文件与 Dependency-Check 报告中主要依赖及关联依赖记录的 SHA256，验证扫描报告中的文件身份一致性。
+
+### 实验数据来源
+
+- dependency-files.csv
+- dependency-check-report.json
+
+### 实验结果
+
+| 指标 | 实际结果 |
+|---|---:|
+| 输入 JAR 数量 | 88 |
+| 文件名匹配数量 | 88 |
+| SHA256 匹配数量 | 88 |
+| 缺失文件数量 | 0 |
+| 缺少哈希记录数量 | 0 |
+| 哈希不一致数量 | 0 |
+| SHA256 匹配率 | 100% |
+
+### 实验结论
+
+全部88个输入 JAR 均能够在 Dependency-Check 的主要依赖记录或关联依赖记录中找到文件名及 SHA256 一致的对应记录。
+
+SHA256 文件身份对照测试通过（PASS）。
+
+该结果验证了输入文件与报告文件记录之间的内容一致性，但不代表 Maven 组件身份识别、CPE 匹配及漏洞检测准确率均达到100%。
+
+详细对照结果保存在 dependency-hash-comparison.csv 中。
+
+# Step 3：依赖识别对照实验
+
+## 3.1 实验目的
+
+验证 OWASP Dependency-Check 对 Spring PetClinic 完整运行时依赖的文件覆盖能力、文件身份识别能力以及 Maven 组件身份和版本识别能力。
+
+通过 Maven 实际解析结果与 Dependency-Check 扫描报告进行对照，分析组件识别差异、关联依赖以及报告记录结构。
+
+## 3.2 实验数据来源
+
+| 文件名称 | 用途 |
+|---|---|
+| dependency-list.txt | Maven GAV 组件身份基准 |
+| dependency-files.csv | 实际 JAR 文件及 SHA256 基准 |
+| dependency-check-report.json | Dependency-Check 实际识别结果 |
+| dependency-hash-comparison.csv | 文件身份对照结果 |
+| dependency-comparison.csv | GAV/PURL 组件身份对照结果 |
+
+## 3.3 实验方法
+
+本次实验采用三个层次的依赖识别验证方法：
+
+1. 文件名称对照：验证输入 JAR 是否存在对应的扫描报告记录。
+2. SHA256 对照：验证报告记录与实际输入文件的内容一致性。
+3. GAV/PURL 对照：验证 Maven 组件的 Group ID、Artifact ID 和 Version 是否与 Dependency-Check 识别的组件标识一致。
+
+对照范围同时包含 Dependency-Check 的主要依赖记录（Main）和关联依赖记录（Related）。
+
+对于关联依赖，不直接继承其所属主要组件的 PURL，以避免产生错误的组件身份匹配结果。
+
+## 3.4 文件名称及 SHA256 对照结果
+
+| 检查指标 | 实际结果 |
+|---|---:|
+| 输入 JAR 数量 | 88 |
+| 文件名称匹配数量 | 88 |
+| SHA256 匹配数量 | 88 |
+| 文件缺失数量 | 0 |
+| SHA256 不可用数量 | 0 |
+| SHA256 不一致数量 | 0 |
+| 文件名称覆盖率 | 100% |
+| SHA256 匹配率 | 100% |
+
+全部88个输入 JAR 均能够在主要依赖记录或关联依赖记录中找到文件名称及 SHA256 一致的对应记录。
+
+文件名称及 SHA256 对照测试通过（PASS）。
+
+## 3.5 Maven GAV/PURL 对照结果
+
+将 Maven 解析得到的 Group ID、Artifact ID 和 Version 转换为预期 PURL，并在文件名称及 SHA256 一致的前提下，与 Dependency-Check 报告中的 Maven PURL 进行严格字符串对照。
+
+| 匹配状态 | 数量 | 比例 |
+|---|---:|---:|
+| Match | 56 | 63.64% |
+| PURLUnavailable | 32 | 36.36% |
+| NeedsReview | 0 | 0% |
+| FileUnmatched | 0 | 0% |
+| BaselineUnresolved | 0 | 0% |
+| 合计 | 88 | 100% |
+
+全部输入组件的严格 PURL 匹配率为63.64%。
+
+对于具有可用 Maven PURL 的56个输入组件，严格匹配率为100%。
+
+剩余32个组件由于缺少可用的独立 Maven PURL，无法通过当前方法完成独立组件身份验证。
+
+## 3.6 关联依赖分析
+
+通过对未完全匹配组件进行分类，发现32个 PURLUnavailable 组件全部属于 Related 记录。
+
+部分代表性关联关系如下：
+
+| 关联依赖 | 所属主要组件 |
+|---|---|
+| spring-boot-starter-web-3.3.0.jar | spring-boot-3.3.0.jar |
+| spring-boot-starter-actuator-3.3.0.jar | spring-boot-3.3.0.jar |
+| spring-web-6.1.8.jar | spring-core-6.1.8.jar |
+| spring-webmvc-6.1.8.jar | spring-core-6.1.8.jar |
+| spring-context-6.1.8.jar | spring-core-6.1.8.jar |
+| logback-classic-1.5.6.jar | logback-core-1.5.6.jar |
+| log4j-to-slf4j-2.23.1.jar | log4j-api-2.23.1.jar |
+| tomcat-embed-websocket-10.1.24.jar | tomcat-embed-core-10.1.24.jar |
+| thymeleaf-spring6-3.1.2.RELEASE.jar | thymeleaf-3.1.2.RELEASE.jar |
+
+上述关联组件均通过文件名称及 SHA256 验证，不属于输入文件缺失。
+
+该现象可能与 Dependency-Check 的依赖归并机制有关，具体归并规则尚未通过源码分析确认。
+
+Related 记录表示扫描报告中的组件关联关系，不等同于 Maven 依赖树中的直接或传递依赖关系。
+
+## 3.7 额外依赖记录分析
+
+本次实验输入88个 JAR，Dependency-Check 报告包含120条主要依赖记录。
+
+报告记录数量与输入 JAR 数量存在差异，初步发现以下原因：
+
+- 部分输入 JAR 被归入其他组件的关联依赖记录。
+- JAR 内部的 JavaScript 文件及 package.json 等资源被进一步分析。
+- 扫描报告可能包含归档内部资源产生的额外依赖记录。
+
+额外主要依赖记录的精确数量及完整分类仍需进一步确认，不能直接将120减去88作为额外记录数量。
+
+## 3.8 实验问题及解决方案
+
+### Maven 依赖清单解析异常
+
+问题现象：
+
+首次执行 Maven GAV 提取脚本时，88个组件仅成功解析1个。
+
+问题排查：
+
+通过检查原始文本中的 ESC 控制字符，发现87行包含不可见控制字符。
+
+解决方案：
+
+在解析 Maven 依赖清单之前，清除 ANSI 控制序列，再提取 Group ID、Artifact ID、Version 和 Scope。
+
+解决结果：
+
+成功提取88个 Maven 组件，并完成后续 GAV/PURL 自动化对照。
+
+后续其他 Maven 测试工程可复用该数据清理及解析流程。
+
+## 3.9 功能测试验收
+
+| 编号 | 测试内容 | 实际结果 | 验收结论 |
+|---|---|---|---|
+| DEP-01 | 输入文件覆盖验证 | 88/88 | PASS |
+| DEP-02 | SHA256 文件身份验证 | 88/88 | PASS |
+| DEP-03 | GAV/PURL 组件身份对照 | 56个匹配，32个缺少可用PURL | PARTIAL |
+| DEP-04 | 组件版本一致性 | 56个确认一致，32个尚未独立验证 | PARTIAL |
+| DEP-05 | 关联依赖追溯 | 32个待验证组件均可追溯至主要记录 | PASS |
+| DEP-06 | 额外依赖记录分析 | 已完成初步分析 | PARTIAL |
+| DEP-07 | 异常匹配结果分类 | 全部88个组件完成分类 | PASS |
+| DEP-08 | 自动化对照结果导出 | 已执行CSV导出 | PASS |
+
+## 3.10 实验限制
+
+- 文件名称及 SHA256 匹配不代表组件身份和漏洞识别完全正确。
+- 严格 PURL 匹配率不能直接作为 Dependency-Check 整体依赖识别准确率。
+- 32个关联组件缺少可用的独立 Maven PURL，尚无法验证其独立组件身份。
+- 依赖归并机制的具体实现规则尚未通过源码验证。
+- 额外依赖记录尚未完成逐项分类。
+- 本阶段不涉及漏洞匹配准确率及 Maven 依赖树正确性验证。
+
+## 3.11 实验结论
+
+本次实验完成了 Spring PetClinic 全部88个运行时依赖组件的自动化文件身份及 GAV/PURL 对照。
+
+Dependency-Check 对输入 JAR 的文件记录覆盖率及 SHA256 匹配率均达到100%。
+
+其中56个组件的 Maven PURL 完全一致，剩余32个组件均属于关联依赖记录，缺少可用于独立验证的 Maven PURL。
+
+在具有可用 Maven PURL 的输入组件中，未发现严格 PURL 不匹配的情况。
+
+本阶段自动化对照实验已完成，文件身份验证通过（PASS），完整组件身份验证部分通过（PARTIAL）。
+
+后续将继续开展 Maven 依赖树对照、直接与传递依赖对照、Sonatype OSS Index 功能验证、漏洞匹配及漏洞去重实验。
+
+# Step 4：依赖树对照实验
+
+## 4.1 实验目的
+
+验证 Maven 依赖树与实际收集的运行时依赖之间的一致性，并建立 Maven 组件引入路径与 Dependency-Check 扫描报告之间的对应关系。
+
+本阶段主要验证：
+
+- Maven 依赖树节点覆盖情况。
+- 直接依赖及纯传递依赖分类。
+- Maven 组件引入路径。
+- 依赖树节点与 Dependency-Check 扫描记录的对应关系。
+- Maven 依赖关系与 Dependency-Check 关联记录之间的区别。
+
+## 4.2 实验数据来源
+
+| 文件 | 用途 |
+|---|---|
+| dependency-tree.txt | 原始 Maven Runtime 依赖树 |
+| dependency-tree-verbose.txt | 重复及冲突节点排查 |
+| dependency-tree-full.txt | 不限制 Scope 的完整依赖树 |
+| dependency-files.csv | 实际输入 JAR 及依赖类型基准 |
+| dependency-comparison.csv | GAV/PURL 组件身份对照结果 |
+| dependency-check-report.json | 原始漏洞扫描报告 |
+| dependency-tree-comparison.csv | 最终依赖树对照结果 |
+
+## 4.3 实验方法
+
+1. 使用 Maven dependency:tree 生成项目依赖树。
+2. 清理 Maven 文本输出中的 ANSI 控制序列。
+3. 根据依赖树缩进及节点坐标提取组件名称、版本、层级、父节点和引入路径。
+4. 使用实际输入 JAR 及 Maven GAV 基准筛选本次实验所需的运行时组件。
+5. 根据依赖深度区分直接依赖及纯传递依赖。
+6. 将依赖树节点与 Step 3 生成的组件身份对照结果进行整合。
+7. 选取代表性组件验证引入路径及 Dependency-Check 报告记录。
+8. 导出结构化依赖树对照结果。
+
+## 4.4 依赖树节点差异排查
+
+### 问题现象
+
+原始 Maven Runtime 依赖树仅成功解析80个唯一组件，与实际收集的88个 JAR 存在8个节点差异。
+
+| 缺失组件 | 版本 |
+|---|---|
+| jackson-annotations | 2.17.1 |
+| jackson-core | 2.17.1 |
+| jackson-databind | 2.17.1 |
+| jackson-module-parameter-names | 2.17.1 |
+| spring-boot | 3.3.0 |
+| spring-boot-autoconfigure | 3.3.0 |
+| spring-core | 6.1.8 |
+| spring-jcl | 6.1.8 |
+
+### 排查过程
+
+首先检查原始依赖树及清理 ANSI 控制字符后的文本，未找到上述8个组件的完整坐标。
+
+随后生成 Verbose Runtime 依赖树，检查重复依赖省略及版本冲突信息。
+
+结果显示：
+
+- 7个目标组件存在 omitted for duplicate 记录。
+- 7个组件合计存在26个重复省略节点。
+- 上述7个组件均未找到有效节点。
+- spring-jcl 未出现在该 Verbose Runtime 依赖树中。
+
+### 解决方案
+
+移除 dependency:tree 命令中的 -Dscope=runtime 参数，生成不限制 Scope 的完整依赖树。
+
+随后根据实际输入 JAR、Maven GAV 基准及依赖范围重新筛选组件。
+
+### 修复结果
+
+| 指标 | 修复前 | 修复后 |
+|---|---:|---:|
+| 依赖树解析节点 | 80 | 88 |
+| 唯一 JAR 数量 | 80 | 88 |
+| 缺失目标组件 | 8 | 0 |
+| 节点数量覆盖比例 | 90.91% | 100% |
+
+取消 Scope 过滤后成功找回全部8个目标组件。
+
+实验确认原始依赖树生成方式影响了节点展示的完整性，但具体 Maven 内部实现机制尚未通过源码分析确认。
+
+该问题不属于 Dependency-Check 输入文件漏检。
+
+## 4.5 依赖类型统计
+
+| 依赖类型 | 数量 | 占比 |
+|---|---:|---:|
+| Direct | 14 | 15.91% |
+| Transitive-only | 74 | 84.09% |
+| 合计 | 88 | 100% |
+
+直接依赖与纯传递依赖的逐项分类一致性仍需通过 dependency-files.csv 进行最终核对。
+
+## 4.6 依赖树与 DC 组件身份对照
+
+| 依赖类型 | Match | PURLUnavailable | 合计 | 严格 PURL 匹配率 |
+|---|---:|---:|---:|---:|
+| Direct | 10 | 4 | 14 | 71.43% |
+| Transitive-only | 46 | 28 | 74 | 62.16% |
+| 合计 | 56 | 32 | 88 | 63.64% |
+
+全部88个依赖树组件均获得 Step 3 中对应的组件身份对照结果。
+
+其中56个组件具有严格一致的 Maven PURL，32个组件缺少可用的独立 Maven PURL。
+
+未发现 MissingComparison 或 AmbiguousComparison 状态。
+
+严格 PURL 匹配率不等同于软件整体依赖识别准确率。
+
+## 4.7 代表性组件引入路径验证
+
+### Case 1：Tomcat
+
+Maven 引入路径：
+
+Spring PetClinic
+→ spring-boot-starter-web:3.3.0
+→ spring-boot-starter-tomcat:3.3.0
+→ tomcat-embed-core:10.1.24
+
+| 检查内容 | 实际结果 |
+|---|---|
+| DependencyType | Transitive-only |
+| DCRecordType | Main |
+| DCMainComponent | tomcat-embed-core-10.1.24.jar |
+| Status | Match |
+
+成功建立 Tomcat 传递依赖引入路径与 Dependency-Check 组件记录之间的对应关系。
+
+### Case 2：Spring Web
+
+Maven 引入路径：
+
+Spring PetClinic
+→ spring-boot-starter-web:3.3.0
+→ spring-web:6.1.8
+
+| 检查内容 | 实际结果 |
+|---|---|
+| DependencyType | Transitive-only |
+| DCRecordType | Related |
+| DCMainComponent | spring-core-6.1.8.jar |
+| Status | PURLUnavailable |
+
+Spring Web 在 Maven 依赖树中的父节点为 spring-boot-starter-web，而在 Dependency-Check 报告中被关联至 spring-core。
+
+该案例说明 Maven 依赖引入关系与 Dependency-Check 关联记录不是同一种关系。
+
+### Case 3：PostgreSQL
+
+Maven 引入路径：
+
+Spring PetClinic
+→ org.postgresql:postgresql:42.7.3
+
+| 检查内容 | 实际结果 |
+|---|---|
+| DependencyType | Direct |
+| DCRecordType | Main |
+| DCMainComponent | postgresql-42.7.3.jar |
+| Status | Match |
+
+成功建立项目直接依赖与 Dependency-Check 主要组件记录之间的对应关系。
+
+## 4.8 功能测试验收
+
+| 编号 | 测试项目 | 实际结果 | 结论 |
+|---|---|---|---|
+| TREE-01 | Maven TXT 依赖树生成 | 成功生成 | PASS |
+| TREE-02 | 依赖树节点解析 | 成功解析88个节点 | PASS |
+| TREE-03 | 实际依赖集合覆盖 | 88个唯一组件与输入基准对应 | PASS |
+| TREE-04 | 直接与传递依赖分类 | 14个直接、74个纯传递 | 待最终逐项核对 |
+| TREE-05 | 代表性组件引入路径 | 3个案例成功提取 | PASS |
+| TREE-06 | DC 报告记录追溯 | 88个组件均有对应对照结果 | PASS |
+| TREE-07 | PURL 组件身份验证 | 56个匹配、32个不可用 | PARTIAL |
+| TREE-08 | Maven 与 DC 关联关系分析 | 已明确两种关系的区别 | PASS |
+| TREE-09 | CSV 对照结果生成 | 成功生成88条记录 | PASS |
+
+## 4.9 实验产出
+
+最终生成 dependency-tree-comparison.csv，共包含88条组件对照记录。
+
+该文件包含以下核心信息：
+
+- Maven GAV 组件坐标。
+- 组件依赖范围及依赖深度。
+- 直接依赖或纯传递依赖分类。
+- Maven 父节点及引入路径。
+- Dependency-Check 记录类型。
+- Dependency-Check 所属主要组件。
+- 预期及实际 PURL。
+- 组件身份匹配状态。
+
+## 4.10 实验限制
+
+- 本次实验使用 Maven 生成依赖树，并与 Dependency-Check CLI 文件扫描结果进行整合。
+- 当前实验未证明 Dependency-Check CLI 具备独立生成完整 Maven 依赖树的能力。
+- 普通 Maven 依赖树展示的是经过依赖处理后的树结构，不保证包含组件的全部可能引入路径。
+- Related 记录不等同于 Maven 传递依赖关系。
+- 32个关联组件缺少可用于独立验证的 Maven PURL。
+- Maven Scope 过滤导致原始树节点差异的具体内部实现机制尚未确认。
+
+## 4.11 实验结论
+
+本阶段成功解决原始 Maven 依赖树缺少8个组件的问题，将可对照节点数量由80恢复至88。
+
+通过依赖树解析及组件身份对照，成功建立14个直接依赖和74个纯传递依赖与 Dependency-Check 扫描结果之间的对应关系。
+
+代表性 Tomcat、Spring Web 及 PostgreSQL 案例均成功提取 Maven 引入路径及对应的 Dependency-Check 报告记录。
+
+依赖树解析、报告记录追溯及结构化对照功能验证通过。
+
+完整组件身份验证仍保留 PARTIAL 结论，直接与传递依赖的逐项分类一致性待最终核对。
+
+后续将开展直接依赖扫描与完整运行时依赖扫描的对照实验。
+
+# Step 5：直接依赖与完整依赖扫描对照实验
+
+## 5.1 实验目的
+
+验证不同依赖扫描范围对 Dependency-Check 组件识别及漏洞检测结果的影响，分析仅扫描直接依赖可能存在的安全检测覆盖不足问题，并通过 Maven 依赖树追溯完整扫描额外发现的漏洞记录。
+
+## 5.2 实验设计
+
+本阶段设置两组对照实验。
+
+| 实验项目 | 实验 A | 实验 B |
+|---|---|---|
+| 扫描类型 | Direct | Full |
+| 输入目录 | target/direct-dependencies | target/all-dependencies |
+| 输入 JAR 数量 | 14 | 88 |
+| 直接依赖 | 14 | 14 |
+| 纯传递依赖 | 0 | 74 |
+| Dependency-Check 版本 | 13.0.1-SNAPSHOT | 13.0.1-SNAPSHOT |
+| 数据库更新 | --noupdate | --noupdate |
+| 报告格式 | HTML、JSON | HTML、JSON |
+
+实验复用 Step 2 完整依赖扫描结果，仅新增直接依赖扫描。
+
+两组实验使用相同的本地数据库路径，实际数据源及数据库时间戳一致性仍需根据报告进行最终核对。
+
+## 5.3 实验方法
+
+1. 检查直接依赖输入目录及 JAR 数量。
+2. 使用 Dependency-Check CLI 执行直接依赖扫描。
+3. 分别读取直接依赖及完整依赖扫描的 JSON 报告。
+4. 使用统一 PowerShell 函数统计组件记录、漏洞记录及严重程度。
+5. 提取两组扫描中的唯一 CVE 集合。
+6. 对比共同 CVE、完整扫描独有 CVE 及直接扫描独有 CVE。
+7. 计算直接依赖扫描相对于完整扫描的 CVE 覆盖率。
+8. 结合 Step 4 依赖树对照结果，追溯完整扫描独有漏洞记录对应的组件及引入路径。
+9. 导出结构化实验对照数据。
+
+## 5.4 扫描结果统计
+
+| 指标 | Direct | Full | Difference |
+|---|---:|---:|---:|
+| InputJars | 14 | 88 | 74 |
+| MainRecords | 75 | 120 | 45 |
+| VulnerableRecords | 4 | 10 | 6 |
+| VulnerabilityRecords | 23 | 124 | 101 |
+| UniqueCVEs | 9 | 109 | 100 |
+| Critical | 3 | 29 | 26 |
+| High | 13 | 51 | 38 |
+| Medium | 7 | 39 | 32 |
+| Low | 0 | 5 | 5 |
+
+主要依赖记录数量与输入 JAR 数量不完全一致，原因可能涉及归档文件内部资源分析及组件记录归并等处理机制。
+
+因此，MainRecords 不应直接作为实际 Maven JAR 数量使用。
+
+## 5.5 CVE 集合对照
+
+根据唯一 CVE 数量及相对覆盖率计算结果，得到以下数据。
+
+| 指标 | 数量 |
+|---|---:|
+| Direct CVEs | 9 |
+| Full CVEs | 109 |
+| Common CVEs | 9 |
+| Full-only CVEs | 100 |
+| Direct-only CVEs | 0 |
+
+其中集合交集数量根据已输出的8.26%覆盖率及109个完整扫描唯一 CVE 推算。
+
+直接依赖扫描相对 CVE 覆盖率：
+
+9 / 109 × 100% = 8.26%
+
+完整扫描独有 CVE 比例：
+
+100 / 109 × 100% = 91.74%
+
+完整依赖扫描检出的唯一 CVE 数量约为直接依赖扫描的12.11倍。
+
+该覆盖率仅表示两组扫描报告之间的相对覆盖情况，不代表针对全部真实漏洞的检测召回率。
+
+## 5.6 完整扫描独有漏洞记录分析
+
+通过关联 dependency-tree-comparison.csv，成功提取100条完整扫描独有 CVE 对应的主要组件漏洞记录。
+
+### 依赖类型分布
+
+| DependencyType | Count |
+|---|---:|
+| Direct | 0 |
+| Transitive-only | 100 |
+| Unresolved | 0 |
+| Total | 100 |
+
+全部100条记录均归属于纯传递依赖的主要组件记录。
+
+### 组件分布
+
+| Component | Version | Records |
+|---|---|---:|
+| tomcat-embed-core | 10.1.24 | 56 |
+| spring-core | 6.1.8 | 35 |
+| jackson-databind | 2.17.1 | 4 |
+| log4j-api | 2.23.1 | 3 |
+| thymeleaf | 3.1.2.RELEASE | 2 |
+| Total | | 100 |
+
+Tomcat Embed Core 与 Spring Core 合计占完整扫描独有漏洞记录的91%。
+
+上述统计表示漏洞在 Dependency-Check 主要报告记录中的归属情况，不代表对应组件的全部漏洞均已经过独立有效性验证。
+
+## 5.7 代表性传递依赖案例
+
+以 tomcat-embed-core 为例，其 Maven 引入路径为：
+
+Spring PetClinic
+→ spring-boot-starter-web:3.3.0
+→ spring-boot-starter-tomcat:3.3.0
+→ tomcat-embed-core:10.1.24
+
+tomcat-embed-core 属于纯传递依赖，不在直接依赖 JAR 输入集合中。
+
+完整依赖扫描额外发现56条归属于 tomcat-embed-core 主要记录的漏洞记录。
+
+该案例说明，仅扫描直接依赖文件无法充分覆盖项目实际运行时引入的全部组件及相关漏洞。
+
+## 5.8 漏洞记录数量差异
+
+完整依赖扫描与直接依赖扫描的漏洞记录总数相差101条。
+
+完整扫描独有 CVE 对应100条漏洞记录。
+
+这说明漏洞记录总数差异与唯一 CVE 集合差异不是同一个统计指标。
+
+共同 CVE 的记录数量及组件归属变化将在后续漏洞去重实验中进一步分析。
+
+## 5.9 实验产出
+
+| 文件 | 用途 |
+|---|---|
+| direct-only/dependency-check-report.html | 直接依赖 HTML 扫描报告 |
+| direct-only/dependency-check-report.json | 直接依赖 JSON 扫描报告 |
+| direct-only/scan.log | 直接依赖扫描日志 |
+| scan-scope-comparison.csv | 两组扫描整体指标对照 |
+| full-only-vulnerabilities.csv | 完整扫描独有漏洞及 Maven 引入路径 |
+
+## 5.10 功能验收
+
+| ID | Test Item | Result | Status |
+|---|---|---|---|
+| SCOPE-01 | 直接依赖输入验证 | 14个 JAR | PASS |
+| SCOPE-02 | 直接依赖扫描 | 成功获得报告数据 | PASS |
+| SCOPE-03 | 完整依赖扫描对照 | 88个 JAR | PASS |
+| SCOPE-04 | 扫描统计对照 | 已完成两组统计 | PASS |
+| SCOPE-05 | 唯一 CVE 对照 | 相对覆盖率8.26% | PASS |
+| SCOPE-06 | 额外漏洞组件追溯 | 100条记录均关联到纯传递依赖 | PASS |
+| SCOPE-07 | 数据源及日志一致性 | 尚未完成最终核对 | PENDING |
+| SCOPE-08 | CSV 实验产出 | 已生成两份对照文件 | PASS |
+
+## 5.11 实验限制
+
+- 完整扫描结果仅作为本次对照实验的参考基准，并非真实漏洞全集。
+- 尚未完成全部漏洞匹配准确性的独立验证。
+- Dependency-Check 的主要记录与关联记录可能存在组件归并现象。
+- 扫描耗时可能受到缓存、网络环境及分析器执行情况影响。
+- 数据源时间戳、退出码及日志统计尚需完成最终核对。
+
+## 5.12 实验结论
+
+本次实验成功完成14个直接依赖与88个完整运行时依赖之间的扫描范围对照。
+
+直接依赖扫描发现23条漏洞记录及9个唯一 CVE，完整依赖扫描发现124条漏洞记录及109个唯一 CVE。
+
+直接依赖扫描相对于完整依赖扫描的 CVE 覆盖率仅为8.26%。
+
+完整扫描独有的100条漏洞记录全部归属于纯传递依赖的主要组件记录。
+
+实验结果表明，完整运行时依赖扫描能够显著扩大本项目的软件成分分析覆盖范围。
+
+在后续 Dependency-Check 封装及功能开发过程中，应充分考虑直接依赖、传递依赖及漏洞结果追溯能力。
+
+本阶段核心功能验证完成，最终日志及数据源一致性核对待补充。
+
+# Step 6：OSS Index 多数据源漏洞检测实验
+
+## 6.1 实验目的
+
+验证 Dependency-Check 的 Sonatype OSS Index Analyzer 功能，包括新版 Sonatype Guide PAT 认证、在线漏洞数据查询、多数据源漏洞检测及结果整合能力。
+
+通过对照 NVD 基准扫描结果，分析启用 OSS Index 对漏洞检测范围、漏洞记录数量及组件报告结构的影响。
+
+## 6.2 实验环境
+
+| 项目 | 配置 |
+|---|---|
+| 测试工程 | Spring PetClinic |
+| Dependency-Check | 13.0.1-SNAPSHOT |
+| 完整运行时依赖 | 88个 JAR |
+| 本地漏洞数据 | NVD |
+| 在线漏洞数据 | Sonatype OSS Index |
+| 认证机制 | Sonatype Guide PAT |
+| 数据库更新 | --noupdate |
+| 报告格式 | HTML、JSON |
+
+## 6.3 CLI 参数验证
+
+通过 --advancedHelp 确认当前版本支持以下参数：
+
+| 参数 | 用途 |
+|---|---|
+| --ossIndexPassword | 设置 Sonatype Guide PAT |
+| --ossIndexUsername | 旧版认证用户名，已弃用 |
+| --ossIndexUrl | 指定 API 地址 |
+| --disableOssIndex | 禁用 OSS Index Analyzer |
+| --disableOssIndexCache | 禁用查询缓存 |
+| --ossIndexCacheValidForHours | 设置缓存有效时间 |
+| --ossIndexRemoteErrorWarnOnly | 控制远程查询错误处理 |
+
+实验确认当前版本已支持 Sonatype Guide PAT 认证，不需要修改或重新编译 Dependency-Check 源码。
+
+## 6.4 认证问题排查
+
+### 问题一：Guide 网页请求失败
+
+获取认证凭证过程中，Sonatype Guide 网页出现 Failed to fetch 提示。
+
+该问题属于外部服务访问或网页请求问题，具体网络原因未确认。
+
+### 问题二：认证凭证格式错误
+
+首次运行单组件扫描时，出现以下日志：
+
+`Sonatype OSS Index Analyzer disabled due to missing credentials.`
+
+分析器已正常加载，但由于认证凭证未被正确识别，最终跳过 OSS Index 分析。
+
+通过检查 PowerShell Token 变量及 PAT 前缀，发现原始输入不符合 Sonatype Guide PAT 格式要求。
+
+重新获取并输入完整 PAT 后，通过格式检查。
+
+### 异常处理验证
+
+实验确认缺少可识别认证凭证时，Dependency-Check 能够禁用 OSS Index Analyzer，并继续执行其他分析流程。
+
+## 6.5 PostgreSQL 单组件验证
+
+选取 postgresql-42.7.3.jar 作为认证及数据输出测试组件。
+
+| 指标 | 实际结果 |
+|---|---:|
+| 输入 JAR | 1 |
+| NVD 漏洞记录 | 1 |
+| OSSINDEX 漏洞记录 | 8 |
+| 漏洞记录合计 | 9 |
+
+成功获得 OSSINDEX 来源的漏洞记录，证明该分析器能够参与漏洞检测并输出对应结果。
+
+## 6.6 完整依赖多数据源扫描
+
+使用与 NVD 基准实验相同的88个运行时依赖 JAR，启用 OSS Index Analyzer，执行完整依赖扫描。
+
+实验报告保存在独立的 oss-index 目录中，避免覆盖原有 NVD 基准报告。
+
+## 6.7 三组扫描结果对照
+
+| 指标 | Direct NVD | Full NVD | Full NVD+OSSINDEX |
+|---|---:|---:|---:|
+| 输入 JAR | 14 | 88 | 88 |
+| 主要依赖记录 | 75 | 120 | 133 |
+| NVD 漏洞记录 | 23 | 124 | 418 |
+| OSSINDEX 漏洞记录 | 0 | 0 | 67 |
+| 漏洞记录总数 | 23 | 124 | 485 |
+| NVD 唯一 CVE | 9 | 109 | 109 |
+| OSSINDEX 唯一 CVE | 0 | 0 | 66 |
+| 项目级唯一 CVE | 9 | 109 | 175 |
+
+## 6.8 多数据源漏洞集合分析
+
+| 指标 | 数量 |
+|---|---:|
+| NVD-only CVEs | 109 |
+| OSSINDEX-only CVEs | 66 |
+| Common CVEs | 0 |
+| Combined Unique CVEs | 175 |
+
+OSSINDEX 相对 CVE 数量增益：
+
+66 / 109 × 100% = 60.55%
+
+启用 OSS Index 后，本次实验报告额外获得66个 NVD 基准扫描未报告的 CVE。
+
+最终报告中的 NVD 与 OSSINDEX CVE 集合没有交集。
+
+该结果仅代表经过 Dependency-Check 分析及整合后的报告数据，不代表两个原始漏洞数据库不存在共同漏洞。
+
+## 6.9 NVD 漏洞记录增长现象
+
+启用 OSS Index 后，NVD 漏洞记录数量出现明显变化。
+
+| 指标 | 启用前 | 启用后 |
+|---|---:|---:|
+| MainRecords | 120 | 133 |
+| NVDRecords | 124 | 418 |
+| NVDUniqueCVEs | 109 | 109 |
+
+NVD 漏洞记录增加294条，增长237.10%。
+
+使用 Compare-Object 对比两次扫描的 NVD CVE 集合，未发现集合差异。
+
+部分相同 CVE 在完整多数据源报告中出现7次。
+
+该现象可能涉及组件识别、组件归并及漏洞记录归属变化，具体原因尚未确认，将在 Step 8 漏洞去重实验中进一步分析。
+
+不能直接将全部294条新增记录判定为冗余记录。
+
+## 6.10 日志分析
+
+本次完整多数据源扫描提供的日志中出现5条警告。
+
+| 警告类型 | 数量 |
+|---|---:|
+| 命令行传递认证凭证 | 1 |
+| 缺少 npm lock 文件 | 2 |
+| 缺少 node_modules | 2 |
+| ERROR（已检查日志输出） | 0 |
+
+OSS Index Analyzer 正常完成执行，未在已提供日志中发现认证失败及远程请求错误。
+
+命令行凭证警告属于安全配置建议，不影响本次功能验证。
+
+npm 相关警告涉及 JAR 内嵌的 JavaScript 资源，可能导致 JavaScript 依赖检测不完整。
+
+## 6.11 性能观察
+
+| 指标 | Full NVD | Full NVD+OSSINDEX |
+|---|---:|---:|
+| 输入 JAR | 88 | 88 |
+| 整体分析耗时 | 544秒 | 13秒 |
+| OSS Index Analyzer 耗时 | 未执行 | 8秒 |
+
+本次多数据源扫描分析耗时低于此前的 NVD 基准扫描。
+
+该现象可能与查询缓存及网络环境有关，尚未开展严格的冷缓存与热缓存对照实验，因此不作为性能提升结论。
+
+## 6.12 实验产出
+
+| 文件 | 用途 |
+|---|---|
+| oss-index-test/dependency-check-report.json | 单组件测试报告 |
+| oss-index-test/dependency-check-report.html | 单组件可视化报告 |
+| oss-index/dependency-check-report.json | 完整多数据源扫描报告 |
+| oss-index/dependency-check-report.html | 完整多数据源可视化报告 |
+| oss-index/scan.log | 完整扫描日志 |
+| multi-source-scan-comparison.csv | 三组扫描结果对照 |
+| vulnerability-source-comparison.csv | CVE 数据来源及记录次数对照 |
+
+CSV 文件的最终记录数量应分别为3条及175条，需在归档前确认。
+
+## 6.13 功能测试验收
+
+| ID | Test Item | Result | Status |
+|---|---|---|---|
+| OSS-01 | CLI 参数支持 | 支持新版 PAT | PASS |
+| OSS-02 | Analyzer 加载 | 正常 | PASS |
+| OSS-03 | 缺少凭证异常处理 | 自动禁用分析器 | PASS |
+| OSS-04 | PAT 格式验证 | 通过 | PASS |
+| OSS-05 | 单组件测试 | 8条 OSSINDEX 记录 | PASS |
+| OSS-06 | 完整依赖测试 | 67条 OSSINDEX 记录 | PASS |
+| OSS-07 | 多数据源对照 | 175个唯一 CVE | PASS |
+| OSS-08 | NVD 集合一致性 | 109个 CVE 完全一致 | PASS |
+| OSS-09 | CVE 数量增益 | 60.55% | PASS |
+| OSS-10 | Analyzer 执行日志 | 正常完成 | PASS |
+| OSS-11 | CSV 对照文件归档 | 待确认记录数量 | PENDING |
+
+## 6.14 后续优化建议
+
+- 使用安全的认证凭证配置方式，避免在命令行及日志中暴露 Token。
+- 封装阶段增加 OSS Index 启用及禁用选项。
+- 增加认证失败及网络异常提示。
+- 支持漏洞数据来源分类统计。
+- 支持项目级及组件级漏洞去重。
+- 进一步验证组件归并机制对漏洞记录数量的影响。
+- 对 JavaScript 依赖检测完整性开展独立验证。
+
+## 6.15 实验结论
+
+本阶段成功完成 Sonatype Guide PAT 格式验证、PostgreSQL 单组件测试及88个完整运行时依赖的多数据源漏洞检测。
+
+完整多数据源扫描共获得485条漏洞记录及175个唯一 CVE。
+
+与 NVD 基准扫描相比，OSSINDEX 补充了66个唯一 CVE，相对 CVE 数量增加60.55%。
+
+OSS Index Analyzer 正常完成执行，多数据源检测核心功能验证通过。
+
+实验同时发现 NVD 漏洞记录数量由124增加至418，但唯一 CVE 集合保持不变。该现象将作为后续漏洞去重实验的重点分析对象。
+
+本阶段未修改 Dependency-Check 源码。
+
+核心功能验收结论：PASS WITH WARNINGS。
+
+CSV 归档数量、扫描退出码及凭证安全处理仍需最终确认。
+
+# Step 7：漏洞匹配正确性验证
+
+## 7.1 实验目的
+
+验证 Dependency-Check 报告中的漏洞与实际 Maven 组件名称、组件版本及受影响范围是否正确匹配，分析 NVD 与 OSSINDEX 数据来源中可能存在的误报问题。
+
+## 7.2 实验数据
+
+- 完整多数据源扫描报告：485条漏洞记录。
+- NVD 漏洞记录：418条。
+- OSSINDEX 漏洞记录：67条。
+- 项目级唯一 CVE：175个。
+- 正向验证样本：12个。
+- 负向验证样本：1个。
+
+## 7.3 实验方法
+
+1. 从 JSON 报告提取漏洞编号、数据来源、严重程度、PURL、CPE 和参考资料。
+2. 结合 Maven 依赖树确认实际组件名称及版本。
+3. 选择具有代表性的 NVD 和 OSSINDEX 漏洞。
+4. 查询厂商安全公告及公开漏洞记录。
+5. 对照受影响组件及版本范围。
+6. 验证潜在误报及已修复版本的负向案例。
+7. 统计测试结果并导出 CSV。
+
+本次采用针对性抽样，而非随机抽样。
+
+## 7.4 漏洞匹配验证结果
+
+| ID | Component | Version | CVE | Source | Result |
+|---|---|---|---|---|---|
+| VM-01 | tomcat-embed-core | 10.1.24 | CVE-2024-50379 | NVD | TP |
+| VM-02 | tomcat-embed-core | 10.1.24 | CVE-2024-52316 | NVD | TP |
+| VM-03 | tomcat-embed-core | 10.1.24 | CVE-2024-56337 | NVD | TP |
+| VM-04 | jackson-databind | 2.17.1 | CVE-2026-54512 | NVD | TP |
+| VM-05 | log4j-api | 2.23.1 | CVE-2026-34479 | NVD | FP |
+| VM-06 | postgresql | 42.7.3 | CVE-2026-42198 | NVD | TP |
+| VM-07 | h2 | 2.2.224 | CVE-2018-14335 | OSSINDEX | FP |
+| VM-08 | logback-core | 1.5.6 | CVE-2025-11226 | OSSINDEX | TP |
+| VM-09 | spring-context | 6.1.8 | CVE-2025-22233 | OSSINDEX | TP |
+| VM-10 | spring-core | 6.1.8 | CVE-2025-41249 | OSSINDEX | TP |
+| VM-11 | spring-web | 6.1.8 | CVE-2024-38809 | OSSINDEX | TP |
+| VM-12 | spring-webmvc | 6.1.8 | CVE-2024-38816 | OSSINDEX | TP |
+| VM-13 | postgresql | 42.7.3 | CVE-2024-1597 | Combined | TN |
+
+## 7.5 误报案例一：Log4j 组件匹配错误
+
+### 实验现象
+
+Dependency-Check 将 CVE-2026-34479 匹配至 log4j-api-2.23.1.jar。
+
+### 证据
+
+实际 PURL：
+
+pkg:maven/org.apache.logging.log4j/log4j-api@2.23.1
+
+实际 CPE：
+
+cpe:2.3:a:apache:log4j:2.23.1:*:*:*:*:*:*:*
+
+Maven 依赖树及报告关联记录中包含 log4j-api 和 log4j-to-slf4j，但未发现 log4j-1.2-api。
+
+Apache 官方公告指定的受影响模块为 log4j-1.2-api。
+
+### 实验结论
+
+实际 Maven 模块与官方公告指定模块不一致，判定为组件级 False Positive。
+
+CPE 产品级标识与 Maven 模块级标识存在粒度差异。具体内部匹配机制尚未通过源码分析确认。
+
+参考：
+
+https://logging.apache.org/security.html#CVE-2026-34479
+
+## 7.6 误报案例二：H2 版本范围匹配错误
+
+### 实验现象
+
+OSSINDEX 将 CVE-2018-14335 匹配至 h2-2.2.224.jar。
+
+### 证据
+
+实际 PURL：
+
+pkg:maven/com.h2database/h2@2.2.224
+
+实际 CPE：
+
+cpe:2.3:a:h2database:h2:2.2.224:*:*:*:*:*:*:*
+
+H2 项目贡献者在 GitHub Issue #1294 中明确说明，从1.4.198 Beta开始，相关访问问题已经修复，该版本及后续版本不受此漏洞影响。
+
+项目贡献者同时指出了 OSS Index 对该漏洞的错误报告问题。
+
+### 实验结论
+
+实际组件名称匹配，但当前版本不属于上述受影响版本，判定为版本范围 False Positive。
+
+参考：
+
+https://github.com/h2database/h2database/issues/1294
+
+## 7.7 PostgreSQL 负向测试
+
+| 指标 | 实际结果 |
+|---|---|
+| Component | PostgreSQL JDBC |
+| ActualVersion | 42.7.3 |
+| CVE | CVE-2024-1597 |
+| FixedVersion | 42.7.2 |
+| ExpectedDetection | False |
+| ActualDetection | False |
+| MatchedRecords | 0 |
+| Result | True Negative |
+
+参考：
+
+https://jdbc.postgresql.org/changelogs/2024-02-21-42.7.2-release/
+
+## 7.8 样本统计结果
+
+| 指标 | 数量 |
+|---|---:|
+| True Positive | 10 |
+| False Positive | 2 |
+| True Negative | 1 |
+| Total | 13 |
+
+样本 Precision：
+
+10 / 12 = 83.33%
+
+样本 Accuracy：
+
+11 / 13 = 84.62%
+
+本次样本采用针对性选择，统计结果仅适用于所选测试案例，不能代表软件整体检测准确率。
+
+未建立完整真实漏洞集合，因此不计算整体 Recall。
+
+## 7.9 实验发现
+
+本次实验发现两种不同类型的误报：
+
+1. NVD 相关产品级标识与 Maven 模块级匹配粒度差异。
+2. OSSINDEX 对已修复组件版本的错误漏洞关联。
+
+两种漏洞来源均存在需要进一步核实的匹配结果。
+
+此外，组件版本处于受影响范围内，不等同于漏洞在当前项目运行环境中可被实际利用。
+
+## 7.10 实验产出
+
+vulnerability-matching-validation.csv
+
+该文件包含13个验证案例及其实际检测结果、预期检测结果、组件匹配状态、版本匹配状态、参考资料和最终结论。
+
+## 7.11 功能验收
+
+| ID | Test Item | Result | Status |
+|---|---|---|---|
+| VM-T01 | 漏洞记录提取 | 485条 | PASS |
+| VM-T02 | 双数据源样本验证 | NVD及OSSINDEX | PASS |
+| VM-T03 | 正向漏洞匹配验证 | 10个TP | PASS |
+| VM-T04 | 组件级匹配正确性 | 发现Log4j误报 | PARTIAL |
+| VM-T05 | 版本范围匹配正确性 | 发现H2误报 | PARTIAL |
+| VM-T06 | 已修复版本负向验证 | PostgreSQL TN | PASS |
+| VM-T07 | 样本统计 | Precision 83.33% | PASS |
+| VM-T08 | CSV验证记录 | 预期13条 | 待确认 |
+
+## 7.12 后续优化建议
+
+- 引入 Maven ArtifactId 与 PURL 的模块级验证。
+- 结合厂商安全公告核对受影响版本范围。
+- 区分组件识别置信度与漏洞匹配置信度。
+- 支持误报标记及人工复核功能。
+- 保留原始漏洞数据及验证依据。
+- 在展示漏洞时区分组件受影响状态与实际运行环境适用性。
+
+## 7.13 实验结论
+
+本阶段成功完成13个代表性漏洞匹配案例的验证。
+
+其中10个为正确正向匹配，2个为误报，1个为正确负向检测。
+
+实验发现 NVD 相关模块匹配粒度问题，以及 OSSINDEX 相关版本范围匹配问题。
+
+漏洞匹配验证流程执行完成，但组件与版本匹配正确性存在局限，因此综合结论为 PARTIAL。
+
+本次实验未修改 Dependency-Check 源码，也未删除或抑制原始误报记录。
+
+# Step 8：漏洞去重验证（Vulnerability Deduplication）
+
+## 8.1 实验目的
+
+验证 Dependency-Check 多数据源扫描报告中重复漏洞的分布情况，建立项目级、组件级和数据来源级漏洞去重方法，并确保去重过程中保留漏洞与组件之间的对应关系。
+
+同时分析启用 OSS Index 后，NVD 漏洞记录数量由124条增加至418条的原因。
+
+## 8.2 实验数据来源
+
+| 文件 | 用途 |
+|---|---|
+| dependency-check-report.json | NVD 基准扫描报告 |
+| oss-index/dependency-check-report.json | 完整多数据源扫描报告 |
+| dependency-tree-comparison.csv | Maven 组件身份及依赖路径 |
+| vulnerability-source-comparison.csv | 漏洞来源对照 |
+| vulnerability-matching-validation.csv | 人工漏洞匹配验证结果 |
+
+本阶段直接复用已有实验数据，不进行新的漏洞扫描，不修改 Dependency-Check 源码。
+
+## 8.3 实验基础数据
+
+| 指标 | NVD 基准扫描 | NVD + OSSINDEX |
+|---|---:|---:|
+| Input JARs | 88 | 88 |
+| Main Records | 120 | 133 |
+| NVD Vulnerability Records | 124 | 418 |
+| OSSINDEX Vulnerability Records | 0 | 67 |
+| Total Vulnerability Records | 124 | 485 |
+| NVD Unique CVEs | 109 | 109 |
+| OSSINDEX Unique CVEs | 0 | 66 |
+| Project Unique CVEs | 109 | 175 |
+
+## 8.4 实验方法
+
+1. 读取 NVD 基准报告和多数据源扫描报告。
+2. 提取漏洞编号、组件名称、版本、PURL、CPE、漏洞来源及 Maven 引入路径。
+3. 建立标准化组件身份标识。
+4. 分别构建项目级、组件级及数据来源级去重键。
+5. 使用 PowerShell Group-Object 对漏洞记录进行分组。
+6. 对比不同去重层级的记录数量。
+7. 分析启用 OSS Index 前后的 NVD 组件漏洞关系变化。
+8. 检查代表性 CVE 的主要组件及关联组件变化。
+9. 验证去重结果的数据完整性。
+10. 导出结构化实验结果。
+
+## 8.5 漏洞去重规则
+
+### 8.5.1 项目级去重
+
+唯一标识：
+
+`CVE`
+
+相同 CVE 在项目级统计中仅计为一个漏洞，同时保留对应的组件列表及漏洞来源。
+
+适用于项目漏洞概览及风险统计。
+
+### 8.5.2 组件级去重
+
+唯一标识：
+
+`GroupId + ArtifactId + Version + CVE`
+
+如果无法取得 Maven GAV，则使用 SHA256 或文件路径作为备用组件身份。
+
+不同组件关联同一 CVE 时，应保留各自的组件漏洞关系。
+
+适用于组件漏洞定位及修复分析。
+
+### 8.5.3 数据来源级去重
+
+唯一标识：
+
+`ComponentKey + CVE + Source`
+
+用于识别同一个组件、同一个漏洞及同一个数据来源下的重复记录。
+
+适用于漏洞来源追溯及数据一致性检查。
+
+上述规则以 Dependency-Check 主要报告记录为基础，不自动将主记录漏洞分配给全部 Related Dependencies。
+
+## 8.6 漏洞去重实验结果
+
+| 去重层级 | 去重前 | 去重后 | 减少数量 |
+|---|---:|---:|---:|
+| Source-level | 485 | 485 | 0 |
+| Component-level | 485 | 485 | 0 |
+| Project-level | 485 | 175 | 310 |
+
+### 项目级记录压缩比例
+
+(485 - 175) / 485 × 100% = 63.92%
+
+### 实验发现
+
+- 项目级唯一 CVE 共175个。
+- 组件级唯一漏洞关系共485条。
+- 数据来源级唯一记录共485条。
+- 未发现相同组件与 CVE 的重复关系。
+- 未发现相同组件、CVE 与 Source 的重复关系。
+
+项目级去重减少的310条记录属于相同 CVE 在不同组件标识中的额外出现次数，不能直接认定为无效漏洞记录。
+
+## 8.7 跨数据源漏洞重复分析
+
+| 指标 | 数量 |
+|---|---:|
+| NVD Unique CVEs | 109 |
+| OSSINDEX Unique CVEs | 66 |
+| Common CVEs | 0 |
+| Combined Unique CVEs | 175 |
+
+最终多数据源 JSON 报告中，NVD 与 OSSINDEX 的 CVE 集合不存在交集。
+
+该结果仅说明最终报告中不存在相同 CVE 的跨来源重复输出，不能证明两个原始漏洞数据库不存在共同漏洞，也不能独立证明 Dependency-Check 内部跨数据源去重算法的正确性。
+
+## 8.8 NVD 漏洞记录增长分析
+
+### 8.8.1 组件漏洞关系变化
+
+| 指标 | 数量 |
+|---|---:|
+| Baseline NVD Component-CVE Pairs | 124 |
+| Combined NVD Component-CVE Pairs | 418 |
+| New NVD Pairs | 294 |
+| Removed NVD Pairs | 0 |
+
+启用 OSS Index 后，原有124条 NVD 组件漏洞关系全部保留，并新增294条组件漏洞关系。
+
+两次扫描报告中的109个唯一 NVD CVE 集合完全一致。
+
+因此，NVD 漏洞记录数量增长并不代表新增了不同的 NVD CVE。
+
+### 8.8.2 新增记录组件分布
+
+| Component | Version | New NVD Pairs |
+|---|---|---:|
+| tomcat-embed-websocket | 10.1.24 | 56 |
+| spring-tx | 6.1.8 | 35 |
+| spring-expression | 6.1.8 | 35 |
+| spring-web | 6.1.8 | 35 |
+| spring-beans | 6.1.8 | 35 |
+| spring-webmvc | 6.1.8 | 35 |
+| spring-context | 6.1.8 | 35 |
+| spring-boot-actuator-autoconfigure | 3.3.0 | 7 |
+| spring-boot-actuator | 3.3.0 | 7 |
+| spring-boot-starter | 3.3.0 | 7 |
+| spring-boot-autoconfigure | 3.3.0 | 7 |
+| Total | | 294 |
+
+### 8.8.3 产品家族分布
+
+| Product Family | Components | New Records | Percentage |
+|---|---:|---:|---:|
+| Spring Framework | 6 | 210 | 71.43% |
+| Apache Tomcat | 1 | 56 | 19.05% |
+| Spring Boot | 4 | 28 | 9.52% |
+| Total | 11 | 294 | 100% |
+
+新增漏洞关系主要集中于 Spring Framework、Spring Boot 和 Apache Tomcat 产品家族。
+
+新增数量与 NVD 基准报告中对应产品主要组件的漏洞记录数量具有明显对应关系。
+
+294 = 6 × 35 + 56 + 4 × 7
+
+该现象支持组件归并结构变化及产品级漏洞关联扩展的解释，但尚未通过源码分析确认全部内部处理机制。
+
+## 8.9 代表性漏洞案例：CVE-2026-22745
+
+### 8.9.1 启用 OSS Index 前
+
+主要组件：
+
+`spring-core-6.1.8.jar`
+
+关联组件：
+
+- spring-aop
+- spring-aspects
+- spring-beans
+- spring-context
+- spring-context-support
+- spring-expression
+- spring-jcl
+- spring-jdbc
+- spring-orm
+- spring-tx
+- spring-web
+- spring-webmvc
+
+该 CVE 仅出现在 spring-core 的主要漏洞记录中。
+
+主要记录数量为1，关联组件数量为12。
+
+### 8.9.2 启用 OSS Index 后
+
+该 CVE 分别出现在以下7个主要组件记录中：
+
+| Main Component | Version | CVE Records |
+|---|---|---:|
+| spring-beans | 6.1.8 | 1 |
+| spring-context | 6.1.8 | 1 |
+| spring-core | 6.1.8 | 1 |
+| spring-expression | 6.1.8 | 1 |
+| spring-tx | 6.1.8 | 1 |
+| spring-web | 6.1.8 | 1 |
+| spring-webmvc | 6.1.8 | 1 |
+
+其中 spring-tx 主要记录包含以下6个关联组件：
+
+- spring-aop
+- spring-aspects
+- spring-context-support
+- spring-jcl
+- spring-jdbc
+- spring-orm
+
+### 8.9.3 CPE 对照
+
+上述组件使用相同的 Spring Framework 产品级 CPE：
+
+`cpe:2.3:a:pivotal_software:spring_framework:6.1.8:*:*:*:*:*:*:*`
+
+`cpe:2.3:a:springsource:spring_framework:6.1.8:*:*:*:*:*:*:*`
+
+`cpe:2.3:a:vmware:spring_framework:6.1.8:*:*:*:*:*:*:*`
+
+### 8.9.4 实验结果
+
+| 指标 | Before OSSINDEX | After OSSINDEX |
+|---|---:|---:|
+| 涉及组件数量 | 13 | 13 |
+| Main Records | 1 | 7 |
+| Related Records | 12 | 6 |
+| CVE Records | 1 | 7 |
+| Unique CVEs | 1 | 1 |
+
+实验确认两次扫描报告的组件归并结构发生变化。
+
+原本属于 Related Dependencies 的部分组件成为独立主要记录，使同一个产品级 CVE 出现在多个组件记录中。
+
+该案例能够解释部分 NVD 漏洞记录增长现象。
+
+但是否所有被关联模块均实际受到该漏洞影响，仍需通过模块级漏洞匹配进一步确认。
+
+## 8.10 去重数据完整性验证
+
+完整性验证包括：
+
+- 原始记录总数核对。
+- 项目级分组记录数量核对。
+- 组件级分组记录数量核对。
+- 数据来源级分组记录数量核对。
+- 去重前后组件-CVE 集合一致性检查。
+
+| 检查项目 | 预期结果 | 状态 |
+|---|---|---|
+| Original Records | 485 | 已确认 |
+| Project Grouped Records | 485 | 待最终核对 |
+| Component Grouped Records | 485 | 待最终核对 |
+| Source Grouped Records | 485 | 待最终核对 |
+| Project Integrity | True | 待最终核对 |
+| Component Integrity | True | 待最终核对 |
+| Source Integrity | True | 待最终核对 |
+| Component-CVE Set Difference | 无差异 | 待最终核对 |
+
+去重过程不覆盖、不删除原始 Dependency-Check 报告。
+
+## 8.11 实验产出
+
+| 文件 | 预期记录数量 | 用途 |
+|---|---:|---|
+| project-unique-vulnerabilities.csv | 175 | 项目级唯一漏洞及关联组件 |
+| component-unique-vulnerabilities.csv | 485 | 组件级唯一漏洞关系 |
+| vulnerability-deduplication-summary.csv | 12 | 整体去重统计及 NVD 差异 |
+
+CSV 文件存在性和最终记录数量需在归档前确认。
+
+## 8.12 功能测试验收
+
+| ID | Test Item | Actual Result | Status |
+|---|---|---|---|
+| DEDUP-01 | 原始漏洞记录提取 | 485条 | PASS |
+| DEDUP-02 | 项目级去重 | 175个唯一 CVE | PASS |
+| DEDUP-03 | 组件级去重 | 485个唯一组件漏洞关系 | PASS |
+| DEDUP-04 | 数据来源级去重 | 485条唯一记录 | PASS |
+| DEDUP-05 | 相同组件重复漏洞检查 | 0条 | PASS |
+| DEDUP-06 | 最终报告跨源 CVE 重叠检查 | 0个 | PASS |
+| DEDUP-07 | NVD 组件漏洞关系对照 | 新增294条，消失0条 | PASS |
+| DEDUP-08 | 代表性漏洞归并分析 | Main Records由1增加至7 | PASS |
+| DEDUP-09 | 去重完整性检查 | 待最终核对 | PENDING |
+| DEDUP-10 | CSV 文件导出 | 待确认 | PENDING |
+| DEDUP-11 | 内部跨来源去重算法验证 | 缺少合并前数据 | NOT VERIFIED |
+
+## 8.13 实验限制
+
+1. 本次去重验证基于 Dependency-Check 最终 JSON 报告，不涉及内部漏洞去重算法修改。
+2. 组件身份主要使用 Maven GAV，必要时使用 SHA256 或文件路径作为备用标识。
+3. 项目级唯一漏洞数量不等同于实际受影响组件数量。
+4. 相同 CVE 出现在多个组件中，不代表这些组件均已确认受到该漏洞影响。
+5. 未取得 NVD 与 OSSINDEX 合并前的完整独立数据，因此不能验证内部跨来源去重算法的全部行为。
+6. 组件归并结构变化的具体源码实现及触发机制尚未确认。
+7. Step 7 中发现的误报记录仍保留在原始报告及去重统计中，误报过滤与漏洞去重属于不同处理环节。
+
+## 8.14 后续开发建议
+
+后续本地端及 Web 端封装应分别提供：
+
+- 项目级唯一漏洞统计。
+- 组件级漏洞详情查询。
+- 数据来源追溯。
+- Maven 依赖引入路径查询。
+- 关联组件展示。
+- 人工误报标记。
+- 原始漏洞报告查看。
+- 去重前后数据完整性检查。
+
+建议建立漏洞实体、组件实体以及组件漏洞关联关系，避免仅使用 CVE 作为唯一存储键而丢失不同组件的漏洞关联信息。
+
+## 8.15 实验结论
+
+本阶段成功完成项目级、组件级及数据来源级漏洞去重对照。
+
+完整多数据源报告共包含485条漏洞记录及175个唯一 CVE。
+
+在本次组件身份规则下，未发现相同组件与 CVE 的重复关系，也未发现相同组件、CVE 与数据来源的重复关系。
+
+启用 OSS Index 后，NVD 漏洞记录由124条增加至418条，新增294条组件漏洞关系，但唯一 NVD CVE 集合保持不变。
+
+通过 CVE-2026-22745 代表性案例，确认启用 OSS Index 前后的报告组件归并结构存在变化。该变化能够解释部分漏洞记录数量增长现象。
+
+项目级统计应对 CVE 进行去重，同时保留组件级漏洞关联及数据来源信息。
+
+本阶段核心报告数据去重验证通过，完整性检查及 CSV 归档待最终确认。
+
+Dependency-Check 内部跨数据源去重算法的完整正确性尚未得到独立验证。
+
+### 最终 CSV 数据验收
+
+对实验产生的14份核心CSV文件进行记录数量一致性验证。
+
+| Metric | Result |
+|---|---:|
+| Expected Files | 14 |
+| Checked Files | 14 |
+| Passed Files | 14 |
+| Failed Files | 0 |
+| Acceptance Rate | 100% |
+
+全部CSV文件的实际记录数量与预期实验结果一致。
+
+CSV文件数量验收结论：PASS。
+
+### 最终实验结论
+
+Spring PetClinic核心实验流程已完成。
+
+本次实验成功验证Dependency-Check的基础运行、依赖识别、依赖树对照、扫描范围对照、OSS Index多数据源检测、漏洞匹配及报告级漏洞去重功能。
+
+实验过程中未修改Dependency-Check核心源码。
+
+实验发现的组件识别局限、漏洞误报及组件归并问题已记录，作为后续软件封装及功能优化的参考依据。
+
+- 核心实验执行：COMPLETED
+- CSV数据验收：PASS
+- 基础功能验收：PASS WITH LIMITATIONS
+- 漏洞匹配正确性：PARTIAL
+- 内部跨来源去重算法：NOT VERIFIED
+- 最终归档及敏感信息检查：PENDING
+
+本实验不再增加新的扫描测试。

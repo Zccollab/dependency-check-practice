@@ -1,0 +1,3 @@
+﻿"ScanType","InputJars","MainDependencyRecords","VulnerableMainRecords","VulnerabilityRecords","UniqueCVEs","CRITICAL","HIGH","MEDIUM","LOW"
+"Direct Only","7","7","5","20","20","4","9","7","0"
+"Full Runtime","44","30","17","271","181","59","109","93","10"

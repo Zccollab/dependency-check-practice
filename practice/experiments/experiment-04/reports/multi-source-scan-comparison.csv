@@ -1,0 +1,4 @@
+﻿"ScanType","InputJars","Source","VulnerabilityRecords","UniqueCVEs"
+"NVD Baseline","44","NVD","271","181"
+"Combined Scan","44","NVD","412","181"
+"Combined Scan","44","OSSINDEX","56","56"
