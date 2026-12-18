@@ -1,0 +1,23 @@
+2026-12-16T17:22:51.7314126+08:00
+JAVA_HOME = C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot
+JAVACMD = C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin\java.exe
+v13.1.0
+0cc68ad305576088be943ce5f5c3b9cd1f4f7f9d
+git status --short（构建前）
+Git exit code = 0
+java : openjdk version "25.0.5.1" 2026-11-17 LTS
+所在位置 行:19 字符: 5
++     java -version
++     ~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (openjdk version... 2026-11-17 LTS:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+javac 25.0.5.1
+Apache Maven 3.10.3 (4234abdc589185140e07bdddc1df8641e20288df)
+Maven home: C:\Users\USER\.m2\wrapper\dists\apache-maven-3.10.3\d66aee2d13b8f80518bd21ac0daccd459804803d5c5d2675c6e0e074099fd28b
+Java version: 25.0.5.1, vendor: Eclipse Adoptium, runtime: C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot
+Default locale: zh_CN, platform encoding: UTF-8, time zone: Asia/Shanghai
+OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
+Wrapper exit code = 0

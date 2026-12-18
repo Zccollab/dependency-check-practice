@@ -1,0 +1,7 @@
+测试日志节选（已移除调试配置）
+[INFO] Reactor Summary for Dependency-Check 9.0.0:
+[INFO] Dependency-Check ................................... SUCCESS [01:09 min]
+[INFO] Dependency-Check Utils ............................. SUCCESS [01:17 min]
+[INFO] Dependency-Check Core .............................. SUCCESS [01:32 min]
+[INFO] BUILD SUCCESS
+[INFO] Total time:  04:44 min

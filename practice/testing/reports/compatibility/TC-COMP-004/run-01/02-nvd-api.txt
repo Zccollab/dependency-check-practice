@@ -1,0 +1,7 @@
+Time = 2026-12-16T18:40:34.7386804+08:00
+URL = https://services.nvd.nist.gov/rest/json/cves/2.0?resultsPerPage=1
+API key supplied = True
+HTTP status = 200
+Total results = 447948
+Sample CVE = CVE-1999-0095
+API check passed = True

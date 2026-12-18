@@ -1,0 +1,4 @@
+git rev-parse HEAD
+0cc68ad305576088be943ce5f5c3b9cd1f4f7f9d
+git status --short（构建后）
+Git status exit code = 0

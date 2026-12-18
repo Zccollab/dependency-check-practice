@@ -1,0 +1,5 @@
+测试日志节选（已移除调试配置）
+DEBUG - Skipping NVD CVE Analyzer (not enabled)
+INFO  - Finished Sonatype OSS Index Analyzer (1 seconds)
+INFO  - Analysis Complete (3 seconds)
+INFO  - Writing JSON report to: D:\实习\PRD-platform\reports\compatibility\TC-COMP-005\oss-only\dependency-check-report.json

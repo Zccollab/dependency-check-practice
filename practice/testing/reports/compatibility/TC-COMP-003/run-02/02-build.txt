@@ -1,0 +1,879 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 24906 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] Inspecting build with total of 7 modules
+[INFO] Installing Central Publishing features
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Dependency-Check                                                   [pom]
+[INFO] Dependency-Check Utils                                             [jar]
+[INFO] Dependency-Check Core                                              [jar]
+[INFO] Dependency-Check Command Line                                      [jar]
+[INFO] Dependency-Check Ant Task                                          [jar]
+[INFO] Dependency-Check Maven Plugin                             [maven-plugin]
+[INFO] Dependency-Check Plugin Archetype                                  [jar]
+[INFO] 
+[INFO] -----------------< org.owasp:dependency-check-parent >------------------
+[INFO] Building Dependency-Check 13.1.0                                   [1/7]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ dependency-check-parent ---
+[INFO] Deleting D:\实习\DependencyCheck-13.1.0\target
+[INFO] 
+[INFO] --- artifact:3.7.0:check-buildplan (default) @ dependency-check-parent ---
+[INFO] No known issue in 10 plugins
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java) @ dependency-check-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-bytecode-version) @ dependency-check-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.dependency.EnforceBytecodeVersion passed
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ dependency-check-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-unit-test) @ dependency-check-parent ---
+[INFO] surefireArgLine set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- dependency:3.11.0:properties (default) @ dependency-check-parent ---
+[INFO] 
+[INFO] --- cyclonedx:2.9.3:makeBom (default) @ dependency-check-parent ---
+[INFO] CycloneDX: Resolving Dependencies
+[INFO] CycloneDX: Creating BOM version 1.6 with 0 component(s)
+[INFO] CycloneDX: Writing and validating BOM (JSON): D:\实习\DependencyCheck-13.1.0\target\dependency-check-parent.cdx.json
+[WARNING] Unknown keyword meta:enum - you should define your own Meta Schema. If the keyword is irrelevant for validation, just use a NonValidationKeyword or if it should generate annotations AnnotationKeyword
+[WARNING] Unknown keyword deprecated - you should define your own Meta Schema. If the keyword is irrelevant for validation, just use a NonValidationKeyword or if it should generate annotations AnnotationKeyword
+[INFO]            attaching as dependency-check-parent-13.1.0-cyclonedx.json
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-integration-test) @ dependency-check-parent ---
+[INFO] failsafeArgLine set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-invoker-test) @ dependency-check-parent ---
+[INFO] invoker.mavenOpts set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- failsafe:3.6.1:integration-test (default) @ dependency-check-parent ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (default-report) @ dependency-check-parent ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- failsafe:3.6.1:verify (default) @ dependency-check-parent ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:checkstyle-aggregate (default) @ dependency-check-parent ---
+[INFO] Rendering content with org.apache.maven.skins:maven-fluido-skin:jar:2.1.0 skin
+[INFO] There are 369 errors reported by Checkstyle 9.3 with D:\实习\DependencyCheck-13.1.0/src/main/config/checkstyle-checks.xml ruleset.
+[WARNING] Unable to locate Source XRef to link to -- DISABLED
+[WARNING] Unable to locate Test Source XRef to link to -- DISABLED
+[INFO] 
+[INFO] --- spotbugs:4.10.5.0:spotbugs (default) @ dependency-check-parent ---
+[WARNING] No files found to generate report on. Check if compile phase has been run.
+[INFO] Skipping com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:spotbugs report goal
+[INFO] 
+[INFO] --- install:3.2.0:install (default-install) @ dependency-check-parent ---
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\pom.xml to C:\Users\USER\.m2\repository\org\owasp\dependency-check-parent\13.1.0\dependency-check-parent-13.1.0.pom
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\target\dependency-check-parent.cdx.json to C:\Users\USER\.m2\repository\org\owasp\dependency-check-parent\13.1.0\dependency-check-parent-13.1.0-cyclonedx.json
+[INFO] Hard link not supported for local repository at C:\Users\USER\.m2\repository, falling back to file copy. To suppress this message, set 'aether.installer.hardLink=false'.
+[INFO] 
+[INFO] ------------------< org.owasp:dependency-check-utils >------------------
+[INFO] Building Dependency-Check Utils 13.1.0                             [2/7]
+[INFO]   from utils\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ dependency-check-utils ---
+[INFO] Deleting D:\实习\DependencyCheck-13.1.0\utils\target
+[INFO] 
+[INFO] --- artifact:3.7.0:check-buildplan (default) @ dependency-check-utils ---
+[INFO] No known issue in 13 plugins
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java) @ dependency-check-utils ---
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-bytecode-version) @ dependency-check-utils ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.dependency.EnforceBytecodeVersion passed
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ dependency-check-utils ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-unit-test) @ dependency-check-utils ---
+[INFO] surefireArgLine set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\utils\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- dependency:3.11.0:properties (default) @ dependency-check-utils ---
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ dependency-check-utils ---
+[INFO] skip non existing resourceDirectory D:\实习\DependencyCheck-13.1.0\utils\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ dependency-check-utils ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 26 source files with javac [debug deprecation release 11] to target\classes
+[WARNING] /D:/实习/DependencyCheck-13.1.0/utils/src/main/java/org/owasp/dependencycheck/utils/ExplicitCharsetToStringResponseHandler.java:[60,38] org.apache.hc.core5.http.io.entity.EntityUtils中的toByteArray(org.apache.hc.core5.http.HttpEntity)已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/utils/src/main/java/org/owasp/dependencycheck/utils/processing/ProcessReader.java:[33,8] 可自动关闭的资源org.owasp.dependencycheck.utils.processing.ProcessReader包含的成员方法 close() 可能抛出 InterruptedException
+[WARNING] /D:/实习/DependencyCheck-13.1.0/utils/src/main/java/org/owasp/dependencycheck/utils/processing/Processor.java:[27,17] 可自动关闭的资源org.owasp.dependencycheck.utils.processing.Processor<T>包含的成员方法 close() 可能抛出 InterruptedException
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ dependency-check-utils ---
+[INFO] Copying 16 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ dependency-check-utils ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 13 source files with javac [debug deprecation release 11] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ dependency-check-utils ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- cyclonedx:2.9.3:makeBom (default) @ dependency-check-utils ---
+[INFO] CycloneDX: Resolving Dependencies
+[INFO] CycloneDX: Creating BOM version 1.6 with 11 component(s)
+[INFO] CycloneDX: Writing and validating BOM (JSON): D:\实习\DependencyCheck-13.1.0\utils\target\dependency-check-utils.cdx.json
+[INFO]            attaching as dependency-check-utils-13.1.0-cyclonedx.json
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ dependency-check-utils ---
+[INFO] Building jar: D:\实习\DependencyCheck-13.1.0\utils\target\dependency-check-utils-13.1.0.jar
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-integration-test) @ dependency-check-utils ---
+[INFO] failsafeArgLine set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\utils\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-invoker-test) @ dependency-check-utils ---
+[INFO] invoker.mavenOpts set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\utils\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- failsafe:3.6.1:integration-test (default) @ dependency-check-utils ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (default-report) @ dependency-check-utils ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- failsafe:3.6.1:verify (default) @ dependency-check-utils ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- spotbugs:4.10.5.0:spotbugs (default) @ dependency-check-utils ---
+[INFO] Done SpotBugs Analysis....
+[INFO] Skipping com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:spotbugs report goal
+[INFO] 
+[INFO] --- install:3.2.0:install (default-install) @ dependency-check-utils ---
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\utils\pom.xml to C:\Users\USER\.m2\repository\org\owasp\dependency-check-utils\13.1.0\dependency-check-utils-13.1.0.pom
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\utils\target\dependency-check-utils-13.1.0.jar to C:\Users\USER\.m2\repository\org\owasp\dependency-check-utils\13.1.0\dependency-check-utils-13.1.0.jar
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\utils\target\dependency-check-utils.cdx.json to C:\Users\USER\.m2\repository\org\owasp\dependency-check-utils\13.1.0\dependency-check-utils-13.1.0-cyclonedx.json
+[INFO] 
+[INFO] ------------------< org.owasp:dependency-check-core >-------------------
+[INFO] Building Dependency-Check Core 13.1.0                              [3/7]
+[INFO]   from core\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ dependency-check-core ---
+[INFO] Deleting D:\实习\DependencyCheck-13.1.0\core\target
+[INFO] 
+[INFO] --- artifact:3.7.0:check-buildplan (default) @ dependency-check-core ---
+[INFO] No known issue in 15 plugins
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java) @ dependency-check-core ---
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-bytecode-version) @ dependency-check-core ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.dependency.EnforceBytecodeVersion passed
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ dependency-check-core ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-unit-test) @ dependency-check-core ---
+[INFO] surefireArgLine set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\core\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- dependency:3.11.0:properties (default) @ dependency-check-core ---
+[INFO] 
+[INFO] --- jsonschema2pojo:1.3.3:generate (generate-knownexploited) @ dependency-check-core ---
+[INFO] 
+[INFO] --- download:2.2.0:wget (download-published-suppressions) @ dependency-check-core ---
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ dependency-check-core ---
+[INFO] Copying 36 resources from src\main\resources to target\classes
+[INFO] Copying 8 resources from src\main\resources\templates to target\classes\templates
+[INFO] Copying 1 resource from src\main\resources\templates to target\classes\templates
+[INFO] Copying 2 resources from .. to target\classes\META-INF
+[INFO] Copying 25 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ dependency-check-core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 285 source files with javac [debug deprecation release 11] to target\classes
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()': 找不到com.google.errorprone.annotations.DoNotCall的类文件
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModel' 的批注方法 'description()': 找不到io.swagger.annotations.ApiModel的类文件
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()': 找不到io.swagger.annotations.ApiModelProperty的类文件
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModel' 的批注方法 'description()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.InlineMe' 的批注方法 'replacement()': 找不到com.google.errorprone.annotations.InlineMe的类文件
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.InlineMeValidationDisabled' 的批注方法 'value()': 找不到com.google.errorprone.annotations.InlineMeValidationDisabled的类文件
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/EvidenceCollection.java:[44,33] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/EvidenceCollection.java:[48,31] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/EvidenceCollection.java:[52,33] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/EvidenceCollection.java:[56,31] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/EvidenceCollection.java:[60,33] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.InlineMe' 的批注方法 'replacement()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotMock' 的批注方法 'value()': 找不到com.google.errorprone.annotations.DoNotMock的类文件
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] 无法找到类型 'com.google.errorprone.annotations.DoNotCall' 的批注方法 'value()'
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/Dependency.java:[93,35] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/Dependency.java:[97,35] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/Dependency.java:[101,35] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/Dependency.java:[105,38] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/Dependency.java:[109,38] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/Dependency.java:[113,41] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/Dependency.java:[118,44] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/Dependency.java:[122,31] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/Dependency.java:[126,32] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/Engine.java:[860,28] 不能在相应的 try 语句的正文中引用可自动结束的资源dblock
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/data/nvdcve/CveDB.java:[355,20] java.lang.Object中的finalize()已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/data/nvdcve/CveDB.java:[358,14] java.lang.Object中的finalize()已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/exception/ExceptionCollection.java:[46,35] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/Vulnerability.java:[100,78] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/Vulnerability.java:[104,34] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/Vulnerability.java:[108,43] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/Vulnerability.java:[112,34] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/Vulnerability.java:[116,43] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/dependency/CweSet.java:[44,31] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/reporting/ReportGenerator.java:[238,33] org.apache.commons.lang3.StringUtils中的StringUtils()已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/data/nodeaudit/Advisory.java:[95,26] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/data/nodeaudit/Advisory.java:[126,26] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/AbstractSuppressionAnalyzer.java:[283,24] 不能在相应的 try 语句的正文中引用可自动结束的资源ignored
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/xml/suppression/PropertyType.java:[52,22] 可能在完全初始化子类之前逃逸了 'this'
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/ArchiveAnalyzer.java:[617,33] 找到原始类型: org.apache.commons.compress.archivers.ArchiveInputStream
+  缺少泛型类org.apache.commons.compress.archivers.ArchiveInputStream<E>的类型参数
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/ArchiveAnalyzer.java:[683,45] 找到原始类型: org.apache.commons.compress.archivers.ArchiveInputStream
+  缺少泛型类org.apache.commons.compress.archivers.ArchiveInputStream<E>的类型参数
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/AssemblyAnalyzer.java:[163,35] 可自动关闭的资源org.owasp.dependencycheck.utils.processing.ProcessReader包含的成员方法 close() 可能抛出 InterruptedException
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/AssemblyAnalyzer.java:[314,60] org.apache.commons.lang3.StringUtils中的containsIgnoreCase(java.lang.CharSequence,java.lang.CharSequence)已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/AssemblyAnalyzer.java:[329,60] org.apache.commons.lang3.StringUtils中的containsIgnoreCase(java.lang.CharSequence,java.lang.CharSequence)已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/AssemblyAnalyzer.java:[377,32] 可自动关闭的资源org.owasp.dependencycheck.utils.processing.ProcessReader包含的成员方法 close() 可能抛出 InterruptedException
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/AssemblyAnalyzer.java:[488,32] 可自动关闭的资源org.owasp.dependencycheck.utils.processing.ProcessReader包含的成员方法 close() 可能抛出 InterruptedException
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/AssemblyAnalyzer.java:[524,40] org.apache.commons.lang3.StringUtils中的indexOfIgnoreCase(java.lang.CharSequence,java.lang.CharSequence)已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/xml/pom/Model.java:[84,33] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/xml/pom/Model.java:[88,35] 可序列化类的非瞬时实例字段是用不可序列化的类型声明的
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/DartAnalyzer.java:[147,100] com.fasterxml.jackson.databind.JsonNode中的fields()已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/DartAnalyzer.java:[152,107] com.fasterxml.jackson.databind.JsonNode中的fields()已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/ElixirMixAuditAnalyzer.java:[114,28] 可自动关闭的资源org.owasp.dependencycheck.utils.processing.ProcessReader包含的成员方法 close() 可能抛出 InterruptedException
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/ElixirMixAuditAnalyzer.java:[247,31] 可自动关闭的资源org.owasp.dependencycheck.utils.processing.ProcessReader包含的成员方法 close() 可能抛出 InterruptedException
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/GolangModAnalyzer.java:[229,32] 可自动关闭的资源org.owasp.dependencycheck.utils.processing.ProcessReader包含的成员方法 close() 可能抛出 InterruptedException
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/GolangModAnalyzer.java:[288,31] 可自动关闭的资源org.owasp.dependencycheck.utils.processing.ProcessReader包含的成员方法 close() 可能抛出 InterruptedException
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/GolangVulncheckAnalyzer.java:[181,28] 可自动关闭的资源org.owasp.dependencycheck.utils.processing.ProcessReader包含的成员方法 close() 可能抛出 InterruptedException
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/GolangVulncheckAnalyzer.java:[216,31] 可自动关闭的资源org.owasp.dependencycheck.utils.processing.ProcessReader包含的成员方法 close() 可能抛出 InterruptedException
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/JarAnalyzer.java:[1124,48] org.apache.commons.lang3.StringUtils中的indexOfIgnoreCase(java.lang.CharSequence,java.lang.CharSequence)已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/OssIndexAnalyzer.java:[264,33] 可自动关闭的资源org.sonatype.ossindex.service.client.OssindexClient包含的成员方法 close() 可能抛出 InterruptedException
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/PEAnalyzer.java:[278,56] org.apache.commons.lang3.StringUtils中的containsIgnoreCase(java.lang.CharSequence,java.lang.CharSequence)已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/PnpmAuditAnalyzer.java:[153,32] 可自动关闭的资源org.owasp.dependencycheck.utils.processing.ProcessReader包含的成员方法 close() 可能抛出 InterruptedException
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/PnpmAuditAnalyzer.java:[228,32] 可自动关闭的资源org.owasp.dependencycheck.utils.processing.ProcessReader包含的成员方法 close() 可能抛出 InterruptedException
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/analyzer/PnpmAuditAnalyzer.java:[310,74] com.fasterxml.jackson.databind.JsonNode中的fields()已过时
+[INFO] /D:/实习/DependencyCheck-13.1.0/core/src/main/java/org/owasp/dependencycheck/utils/InterpolationUtil.java: 某些输入文件还使用或覆盖了已过时的 API。
+[INFO] 
+[INFO] --- dependency:3.11.0:copy (copy-test-dependencies) @ dependency-check-core ---
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ dependency-check-core ---
+[INFO] Copying 2 resources from src\test\resources to target\test-classes
+[INFO] Copying 16 resources from ..\src\test\resources to target\test-classes
+[INFO] Copying 479 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ dependency-check-core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 156 source files with javac [debug deprecation release 11] to target\test-classes
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[25,49] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[26,49] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[27,49] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[213,62] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[213,95] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModel' 的批注方法 'description()': 找不到io.swagger.annotations.ApiModel的类文件
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()': 找不到io.swagger.annotations.ApiModelProperty的类文件
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModel' 的批注方法 'description()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] 无法找到类型 'io.swagger.annotations.ApiModelProperty' 的批注方法 'value()'
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/BaseDBTestCase.java:[58,24] 不能在相应的 try 语句的正文中引用可自动结束的资源dblock
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/DependencyCheckPropertiesTest.java:[38,54] java.lang.Class中的newInstance()已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/OssIndexAnalyzerTest.java:[86,30] 不能在相应的 try 语句的正文中引用可自动结束的资源ignored
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/OssIndexAnalyzerTest.java:[144,30] 不能在相应的 try 语句的正文中引用可自动结束的资源ignored
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[39,9] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[39,43] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[58,9] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[58,43] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[72,13] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[72,47] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[81,13] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[81,47] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[90,13] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[90,47] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[101,13] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[101,47] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[112,13] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[112,47] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[123,13] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[123,47] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[142,13] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[142,47] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[157,13] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[157,47] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[172,13] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[172,47] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[189,13] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[189,47] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/analyzer/RetireJsLibraryTest.java:[210,50] RetireJsAnalyzer.java 中的辅助类org.owasp.dependencycheck.analyzer.RetireJsLibrary不应从其自身的源文件以外访问
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/data/central/CentralSearchTest.java:[62,36] org.apache.commons.lang3.StringUtils中的contains(java.lang.CharSequence,java.lang.CharSequence)已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/data/central/CentralSearchTest.java:[82,36] org.apache.commons.lang3.StringUtils中的contains(java.lang.CharSequence,java.lang.CharSequence)已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/data/central/CentralSearchTest.java:[102,36] org.apache.commons.lang3.StringUtils中的contains(java.lang.CharSequence,java.lang.CharSequence)已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/data/update/nvd/api/NvdApiProcessorTest.java:[37,20] 不能在相应的 try 语句的正文中引用可自动结束的资源cve
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/data/update/nvd/api/NvdApiProcessorTest.java:[46,20] 不能在相应的 try 语句的正文中引用可自动结束的资源cve
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/data/update/nvd/api/NvdApiProcessorTest.java:[56,20] 不能在相应的 try 语句的正文中引用可自动结束的资源cve
+[WARNING] /D:/实习/DependencyCheck-13.1.0/core/src/test/java/org/owasp/dependencycheck/data/update/nvd/api/NvdApiProcessorTest.java:[67,20] 不能在相应的 try 语句的正文中引用可自动结束的资源cve
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ dependency-check-core ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- cyclonedx:2.9.3:makeBom (default) @ dependency-check-core ---
+[INFO] CycloneDX: Resolving Dependencies
+[INFO] CycloneDX: Creating BOM version 1.6 with 65 component(s)
+[INFO] CycloneDX: Writing and validating BOM (JSON): D:\实习\DependencyCheck-13.1.0\core\target\dependency-check-core.cdx.json
+[INFO]            attaching as dependency-check-core-13.1.0-cyclonedx.json
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ dependency-check-core ---
+[INFO] Building jar: D:\实习\DependencyCheck-13.1.0\core\target\dependency-check-core-13.1.0.jar
+[INFO] 
+[INFO] --- jar:3.5.1:test-jar (default) @ dependency-check-core ---
+[INFO] Building jar: D:\实习\DependencyCheck-13.1.0\core\target\dependency-check-core-13.1.0-tests.jar
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-integration-test) @ dependency-check-core ---
+[INFO] failsafeArgLine set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\core\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-invoker-test) @ dependency-check-core ---
+[INFO] invoker.mavenOpts set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\core\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- failsafe:3.6.1:integration-test (default) @ dependency-check-core ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (default-report) @ dependency-check-core ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- failsafe:3.6.1:verify (default) @ dependency-check-core ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- spotbugs:4.10.5.0:spotbugs (default) @ dependency-check-core ---
+[INFO] Done SpotBugs Analysis....
+[INFO] Skipping com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:spotbugs report goal
+[INFO] 
+[INFO] --- install:3.2.0:install (default-install) @ dependency-check-core ---
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\core\pom.xml to C:\Users\USER\.m2\repository\org\owasp\dependency-check-core\13.1.0\dependency-check-core-13.1.0.pom
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\core\target\dependency-check-core-13.1.0.jar to C:\Users\USER\.m2\repository\org\owasp\dependency-check-core\13.1.0\dependency-check-core-13.1.0.jar
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\core\target\dependency-check-core.cdx.json to C:\Users\USER\.m2\repository\org\owasp\dependency-check-core\13.1.0\dependency-check-core-13.1.0-cyclonedx.json
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\core\target\dependency-check-core-13.1.0-tests.jar to C:\Users\USER\.m2\repository\org\owasp\dependency-check-core\13.1.0\dependency-check-core-13.1.0-tests.jar
+[INFO] 
+[INFO] -------------------< org.owasp:dependency-check-cli >-------------------
+[INFO] Building Dependency-Check Command Line 13.1.0                      [4/7]
+[INFO]   from cli\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ dependency-check-cli ---
+[INFO] Deleting D:\实习\DependencyCheck-13.1.0\cli\target
+[INFO] 
+[INFO] --- artifact:3.7.0:check-buildplan (default) @ dependency-check-cli ---
+[INFO] No known issue in 15 plugins
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java) @ dependency-check-cli ---
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-bytecode-version) @ dependency-check-cli ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.dependency.EnforceBytecodeVersion passed
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ dependency-check-cli ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-unit-test) @ dependency-check-cli ---
+[INFO] surefireArgLine set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\cli\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- dependency:3.11.0:properties (default) @ dependency-check-cli ---
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ dependency-check-cli ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\release\bin
+[INFO] Copying 2 resources from .. to target\classes\META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ dependency-check-cli ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug deprecation release 11] to target\classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ dependency-check-cli ---
+[INFO] Copying 3 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ dependency-check-cli ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug deprecation release 11] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ dependency-check-cli ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- cyclonedx:2.9.3:makeBom (default) @ dependency-check-cli ---
+[INFO] CycloneDX: Resolving Dependencies
+[INFO] CycloneDX: Creating BOM version 1.6 with 70 component(s)
+[INFO] CycloneDX: Writing and validating BOM (JSON): D:\实习\DependencyCheck-13.1.0\cli\target\dependency-check-cli.cdx.json
+[INFO]            attaching as dependency-check-cli-13.1.0-cyclonedx.json
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ dependency-check-cli ---
+[INFO] Building jar: D:\实习\DependencyCheck-13.1.0\cli\target\dependency-check-13.1.0.jar
+[INFO] 
+[INFO] --- appassembler:2.1.0:assemble (assemble) @ dependency-check-cli ---
+[WARNING] Ignoring checksum policy 'warn' contributed by repository apache.snapshots (http://repository.apache.org/snapshots) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[WARNING] Ignoring checksum policy 'warn' contributed by repository snapshots (http://snapshots.maven.codehaus.org/maven2) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[WARNING] Ignoring checksum policy 'warn' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Installing artifact C:\Users\USER\.m2\repository\ch\qos\logback\logback-core\1.5.34\logback-core-1.5.34.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\logback-core-1.5.34.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\ch\qos\logback\logback-classic\1.5.34\logback-classic-1.5.34.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\logback-classic-1.5.34.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\commons-cli\commons-cli\1.11.0\commons-cli-1.11.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\commons-cli-1.11.0.jar
+[INFO] Installing artifact D:\实习\DependencyCheck-13.1.0\core\target\dependency-check-core-13.1.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\dependency-check-core-13.1.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\kichik\pecoff4j\pecoff4j\0.4.1\pecoff4j-0.4.1.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\pecoff4j-0.4.1.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\io\github\jeremylong\jcs3-slf4j\1.0.5\jcs3-slf4j-1.0.5.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jcs3-slf4j-1.0.5.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\commons\commons-jcs3-core\3.2.1\commons-jcs3-core-3.2.1.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\commons-jcs3-core-3.2.1.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\github\package-url\packageurl-java\1.5.0\packageurl-java-1.5.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\packageurl-java-1.5.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\us\springett\cpe-parser\3.0.1\cpe-parser-3.0.1.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\cpe-parser-3.0.1.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\semver4j\semver4j\5.8.0\semver4j-5.8.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\semver4j-5.8.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\commons\commons-collections4\4.6.0\commons-collections4-4.6.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\commons-collections4-4.6.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\commons\commons-compress\1.27.1\commons-compress-1.27.1.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\commons-compress-1.27.1.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\commons-codec\commons-codec\1.23.0\commons-codec-1.23.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\commons-codec-1.23.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\commons-io\commons-io\2.22.0\commons-io-2.22.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\commons-io-2.22.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\commons\commons-lang3\3.22.0\commons-lang3-3.22.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\commons-lang3-3.22.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\commons\commons-text\1.15.0\commons-text-1.15.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\commons-text-1.15.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\commons\commons-dbcp2\2.14.0\commons-dbcp2-2.14.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\commons-dbcp2-2.14.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\commons\commons-pool2\2.13.0\commons-pool2-2.13.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\commons-pool2-2.13.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\jakarta\transaction\jakarta.transaction-api\1.3.3\jakarta.transaction-api-1.3.3.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jakarta.transaction-api-1.3.3.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\lucene\lucene-core\9.12.3\lucene-core-9.12.3.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\lucene-core-9.12.3.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\lucene\lucene-analysis-common\9.12.3\lucene-analysis-common-9.12.3.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\lucene-analysis-common-9.12.3.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\lucene\lucene-queryparser\9.12.3\lucene-queryparser-9.12.3.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\lucene-queryparser-9.12.3.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\lucene\lucene-queries\9.12.3\lucene-queries-9.12.3.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\lucene-queries-9.12.3.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\lucene\lucene-sandbox\9.12.3\lucene-sandbox-9.12.3.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\lucene-sandbox-9.12.3.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\lucene\lucene-facet\9.12.3\lucene-facet-9.12.3.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\lucene-facet-9.12.3.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\slf4j\jul-to-slf4j\2.0.20\jul-to-slf4j-2.0.20.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jul-to-slf4j-2.0.20.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\slf4j\jcl-over-slf4j\2.0.20\jcl-over-slf4j-2.0.20.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jcl-over-slf4j-2.0.20.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\velocity\velocity-engine-core\2.5\velocity-engine-core-2.5.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\velocity-engine-core-2.5.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\h2database\h2\2.5.252\h2-2.5.252.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\h2-2.5.252.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\eclipse\parsson\jakarta.json\1.1.9\jakarta.json-1.1.9.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jakarta.json-1.1.9.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\jsoup\jsoup\1.24.1\jsoup-1.24.1.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jsoup-1.24.1.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\fasterxml\jackson\core\jackson-databind\2.23.0\jackson-databind-2.23.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jackson-databind-2.23.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jsr310\2.23.0\jackson-datatype-jsr310-2.23.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jackson-datatype-jsr310-2.23.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\fasterxml\jackson\module\jackson-module-blackbird\2.23.0\jackson-module-blackbird-2.23.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jackson-module-blackbird-2.23.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\fasterxml\jackson\dataformat\jackson-dataformat-yaml\2.23.0\jackson-dataformat-yaml-2.23.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jackson-dataformat-yaml-2.23.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\yaml\snakeyaml\2.5\snakeyaml-2.5.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\snakeyaml-2.5.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\h3xstream\retirejs\retirejs-core\3.0.4\retirejs-core-3.0.4.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\retirejs-core-3.0.4.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\github\spullara\mustache\java\compiler\0.9.6\compiler-0.9.6.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\compiler-0.9.6.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\sonatype\ossindex\ossindex-service-client\1.8.2\ossindex-service-client-1.8.2.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\ossindex-service-client-1.8.2.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\javax\inject\javax.inject\1\javax.inject-1.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\javax.inject-1.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\google\code\gson\gson\2.9.0\gson-2.9.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\gson-2.9.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\javax\xml\bind\jaxb-api\2.3.1\jaxb-api-2.3.1.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jaxb-api-2.3.1.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\javax\activation\javax.activation-api\1.2.0\javax.activation-api-1.2.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\javax.activation-api-1.2.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\google\guava\guava\33.8.0-jre\guava-33.8.0-jre.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\guava-33.8.0-jre.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\google\guava\failureaccess\1.0.3\failureaccess-1.0.3.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\failureaccess-1.0.3.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\moandjiezana\toml\toml4j\0.7.2\toml4j-0.7.2.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\toml4j-0.7.2.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\hankcs\aho-corasick-double-array-trie\1.2.3\aho-corasick-double-array-trie-1.2.3.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\aho-corasick-double-array-trie-1.2.3.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\commons-validator\commons-validator\1.11.0\commons-validator-1.11.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\commons-validator-1.11.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\eclipse\packager\packager-rpm\0.21.0\packager-rpm-0.21.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\packager-rpm-0.21.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\eclipse\packager\packager-core\0.21.0\packager-core-0.21.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\packager-core-0.21.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\tukaani\xz\1.9\xz-1.9.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\xz-1.9.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\httpcomponents\core5\httpcore5\5.5.1\httpcore5-5.5.1.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\httpcore5-5.5.1.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\httpcomponents\client5\httpclient5\5.6.6\httpclient5-5.6.6.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\httpclient5-5.6.6.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\httpcomponents\core5\httpcore5-h2\5.4.4\httpcore5-h2-5.4.4.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\httpcore5-h2-5.4.4.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\fasterxml\jackson\core\jackson-core\2.23.0\jackson-core-2.23.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jackson-core-2.23.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\fasterxml\jackson\core\jackson-annotations\2.23\jackson-annotations-2.23.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jackson-annotations-2.23.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\sonatype\goodies\package-url-java\1.2.0\package-url-java-1.2.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\package-url-java-1.2.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\joda-time\joda-time\2.15.1\joda-time-2.15.1.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\joda-time-2.15.1.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\sonatype\ossindex\ossindex-service-api\1.8.2\ossindex-service-api-1.8.2.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\ossindex-service-api-1.8.2.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\javax\ws\rs\javax.ws.rs-api\2.0.1\javax.ws.rs-api-2.0.1.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\javax.ws.rs-api-2.0.1.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\esotericsoftware\minlog\1.3.1\minlog-1.3.1.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\minlog-1.3.1.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\json\json\20260814\json-20260814.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\json-20260814.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\webjars\npm\jquery\3.7.1\jquery-3.7.1.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jquery-3.7.1.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\webjars\npm\stupid-table-plugin\1.1.3\stupid-table-plugin-1.1.3.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\stupid-table-plugin-1.1.3.jar
+[INFO] Installing artifact D:\实习\DependencyCheck-13.1.0\utils\target\dependency-check-utils-13.1.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\dependency-check-utils-13.1.0.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\slf4j\slf4j-api\2.0.20\slf4j-api-2.0.20.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\slf4j-api-2.0.20.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\io\github\jeremylong\open-vulnerability-clients\9.0.8\open-vulnerability-clients-9.0.8.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\open-vulnerability-clients-9.0.8.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\httpcomponents\client5\httpclient5-cache\5.6.6\httpclient5-cache-5.6.6.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\httpclient5-cache-5.6.6.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\com\samskivert\jmustache\1.16\jmustache-1.16.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\jmustache-1.16.jar
+[INFO] Installing artifact C:\Users\USER\.m2\repository\org\apache\ant\ant\1.10.18\ant-1.10.18.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\ant-1.10.18.jar
+[INFO] Installing artifact D:\实习\DependencyCheck-13.1.0\cli\target\dependency-check-13.1.0.jar to D:\实习\DependencyCheck-13.1.0\cli\target\release\lib\dependency-check-cli-13.1.0.jar
+[INFO] 
+[INFO] --- assembly:3.8.0:single (create-distribution) @ dependency-check-cli ---
+[INFO] Reading assembly descriptor: src/main/assembly/release.xml
+[INFO] Building zip: D:\实习\DependencyCheck-13.1.0\cli\target\dependency-check-13.1.0-release.zip
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-integration-test) @ dependency-check-cli ---
+[INFO] failsafeArgLine set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\cli\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-invoker-test) @ dependency-check-cli ---
+[INFO] invoker.mavenOpts set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\cli\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- failsafe:3.6.1:integration-test (default) @ dependency-check-cli ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (default-report) @ dependency-check-cli ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- failsafe:3.6.1:verify (default) @ dependency-check-cli ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- spotbugs:4.10.5.0:spotbugs (default) @ dependency-check-cli ---
+[INFO] Done SpotBugs Analysis....
+[INFO] Skipping com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:spotbugs report goal
+[INFO] 
+[INFO] --- install:3.2.0:install (default-install) @ dependency-check-cli ---
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\cli\pom.xml to C:\Users\USER\.m2\repository\org\owasp\dependency-check-cli\13.1.0\dependency-check-cli-13.1.0.pom
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\cli\target\dependency-check-13.1.0.jar to C:\Users\USER\.m2\repository\org\owasp\dependency-check-cli\13.1.0\dependency-check-cli-13.1.0.jar
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\cli\target\dependency-check-cli.cdx.json to C:\Users\USER\.m2\repository\org\owasp\dependency-check-cli\13.1.0\dependency-check-cli-13.1.0-cyclonedx.json
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\cli\target\dependency-check-13.1.0-release.zip to C:\Users\USER\.m2\repository\org\owasp\dependency-check-cli\13.1.0\dependency-check-cli-13.1.0-release.zip
+[INFO] 
+[INFO] -------------------< org.owasp:dependency-check-ant >-------------------
+[INFO] Building Dependency-Check Ant Task 13.1.0                          [5/7]
+[INFO]   from ant\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ dependency-check-ant ---
+[INFO] Deleting D:\实习\DependencyCheck-13.1.0\ant\target
+[INFO] 
+[INFO] --- artifact:3.7.0:check-buildplan (default) @ dependency-check-ant ---
+[INFO] No known issue in 14 plugins
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java) @ dependency-check-ant ---
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-bytecode-version) @ dependency-check-ant ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.dependency.EnforceBytecodeVersion passed
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ dependency-check-ant ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-unit-test) @ dependency-check-ant ---
+[INFO] surefireArgLine set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\ant\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- dependency:3.11.0:properties (default) @ dependency-check-ant ---
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ dependency-check-ant ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from .. to target\classes\META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ dependency-check-ant ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 11 source files with javac [debug deprecation release 11] to target\classes
+[WARNING] /D:/实习/DependencyCheck-13.1.0/ant/src/main/java/org/owasp/dependencycheck/taskdefs/Check.java:[544,31] 可能在完全初始化子类之前逃逸了 'this'
+[WARNING] /D:/实习/DependencyCheck-13.1.0/ant/src/main/java/org/owasp/dependencycheck/taskdefs/Update.java:[225,31] 可能在完全初始化子类之前逃逸了 'this'
+[WARNING] /D:/实习/DependencyCheck-13.1.0/ant/src/main/java/org/owasp/dependencycheck/taskdefs/Purge.java:[68,31] 可能在完全初始化子类之前逃逸了 'this'
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ dependency-check-ant ---
+[INFO] Copying 4 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ dependency-check-ant ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug deprecation release 11] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ dependency-check-ant ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- cyclonedx:2.9.3:makeBom (default) @ dependency-check-ant ---
+[INFO] CycloneDX: Resolving Dependencies
+[INFO] CycloneDX: Creating BOM version 1.6 with 66 component(s)
+[INFO] CycloneDX: Writing and validating BOM (JSON): D:\实习\DependencyCheck-13.1.0\ant\target\dependency-check-ant.cdx.json
+[INFO]            attaching as dependency-check-ant-13.1.0-cyclonedx.json
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ dependency-check-ant ---
+[INFO] Building jar: D:\实习\DependencyCheck-13.1.0\ant\target\dependency-check-ant-13.1.0.jar
+[INFO] 
+[INFO] --- assembly:3.8.0:single (create-distribution) @ dependency-check-ant ---
+[INFO] Reading assembly descriptor: src/main/assembly/release.xml
+[INFO] Building zip: D:\实习\DependencyCheck-13.1.0\ant\target\dependency-check-ant-13.1.0-release.zip
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-integration-test) @ dependency-check-ant ---
+[INFO] failsafeArgLine set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\ant\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-invoker-test) @ dependency-check-ant ---
+[INFO] invoker.mavenOpts set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\ant\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- resources:3.5.0:copy-resources (copy-test-data.zip) @ dependency-check-ant ---
+[INFO] Copying 1 resource from ..\src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- resources:3.5.0:copy-resources (copy-test-resources-1) @ dependency-check-ant ---
+[INFO] Copying 2 resources from ..\src\test\resources to target\test-classes\lib
+[INFO] 
+[INFO] --- resources:3.5.0:copy-resources (copy-test-resources-2) @ dependency-check-ant ---
+[INFO] Copying 1 resource from ..\src\test\resources to target\test-classes\jars
+[INFO] 
+[INFO] --- resources:3.5.0:copy-resources (copy-test-resources-3) @ dependency-check-ant ---
+[INFO] Copying 1 resource from ..\src\test\resources to target\test-classes\webroot
+[INFO] 
+[INFO] --- resources:3.5.0:copy-resources (copy-test-resources-4) @ dependency-check-ant ---
+[INFO] Copying 1 resource from ..\src\test\resources to target\test-classes\list
+[INFO] 
+[INFO] --- failsafe:3.6.1:integration-test (default) @ dependency-check-ant ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (default-report) @ dependency-check-ant ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- failsafe:3.6.1:verify (default) @ dependency-check-ant ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- spotbugs:4.10.5.0:spotbugs (default) @ dependency-check-ant ---
+[INFO] Done SpotBugs Analysis....
+[INFO] Skipping com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:spotbugs report goal
+[INFO] 
+[INFO] --- install:3.2.0:install (default-install) @ dependency-check-ant ---
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\ant\pom.xml to C:\Users\USER\.m2\repository\org\owasp\dependency-check-ant\13.1.0\dependency-check-ant-13.1.0.pom
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\ant\target\dependency-check-ant-13.1.0.jar to C:\Users\USER\.m2\repository\org\owasp\dependency-check-ant\13.1.0\dependency-check-ant-13.1.0.jar
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\ant\target\dependency-check-ant.cdx.json to C:\Users\USER\.m2\repository\org\owasp\dependency-check-ant\13.1.0\dependency-check-ant-13.1.0-cyclonedx.json
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\ant\target\dependency-check-ant-13.1.0-release.zip to C:\Users\USER\.m2\repository\org\owasp\dependency-check-ant\13.1.0\dependency-check-ant-13.1.0-release.zip
+[INFO] 
+[INFO] ------------------< org.owasp:dependency-check-maven >------------------
+[INFO] Building Dependency-Check Maven Plugin 13.1.0                      [6/7]
+[INFO]   from maven\pom.xml
+[INFO] ----------------------------[ maven-plugin ]----------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ dependency-check-maven ---
+[INFO] Deleting D:\实习\DependencyCheck-13.1.0\maven\target
+[INFO] 
+[INFO] --- artifact:3.7.0:check-buildplan (default) @ dependency-check-maven ---
+[INFO] No known issue in 14 plugins
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java) @ dependency-check-maven ---
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-bytecode-version) @ dependency-check-maven ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.dependency.EnforceBytecodeVersion passed
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ dependency-check-maven ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-unit-test) @ dependency-check-maven ---
+[INFO] surefireArgLine set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\maven\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- dependency:3.11.0:properties (default) @ dependency-check-maven ---
+[INFO] 
+[INFO] --- plugin:3.16.0:helpmojo (generated-helpmojo) @ dependency-check-maven ---
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ dependency-check-maven ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from .. to target\classes\META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ dependency-check-maven ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 13 source files with javac [debug deprecation release 11] to target\classes
+[WARNING] /D:/实习/DependencyCheck-13.1.0/maven/src/main/java/org/owasp/dependencycheck/maven/BaseDependencyCheckMojo.java:[2294,19] org.apache.maven.reporting.MavenReport中的getOutputName()已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/maven/src/main/java/org/owasp/dependencycheck/maven/BaseDependencyCheckMojo.java:[189,6] org.apache.maven.plugins.annotations中的org.apache.maven.plugins.annotations.Component已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/maven/src/main/java/org/owasp/dependencycheck/maven/BaseDependencyCheckMojo.java:[202,6] org.apache.maven.plugins.annotations中的org.apache.maven.plugins.annotations.Component已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/maven/src/main/java/org/owasp/dependencycheck/maven/BaseDependencyCheckMojo.java:[965,6] org.apache.maven.plugins.annotations中的org.apache.maven.plugins.annotations.Component已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/maven/src/main/java/org/owasp/dependencycheck/maven/BaseDependencyCheckMojo.java:[1479,52] org.apache.maven.project.MavenProject中的getReportArtifacts()已过时
+[WARNING] /D:/实习/DependencyCheck-13.1.0/maven/src/main/java/org/owasp/dependencycheck/maven/BaseDependencyCheckMojo.java:[1480,49] org.apache.maven.project.MavenProject中的getExtensionArtifacts()已过时
+[INFO] 
+[INFO] --- plugin:3.16.0:descriptor (default-descriptor) @ dependency-check-maven ---
+[WARNING] 
+
+Some dependencies of Maven Plugins are expected to be in provided scope.
+Please make sure that dependencies listed below declared in POM
+have set '<scope>provided</scope>' as well.
+
+The following dependencies are in wrong scope:
+ * org.apache.maven:maven-xml-impl:jar:4.0.0-alpha-5:compile
+ * org.apache.maven:maven-api-xml:jar:4.0.0-alpha-5:compile
+ * org.apache.maven:maven-api-meta:jar:4.0.0-alpha-5:compile
+
+
+
+[INFO] Using 'UTF-8' encoding to read mojo source files.
+[INFO] java-annotations mojo extractor found 5 mojo descriptors.
+[INFO] java-javadoc mojo extractor found 0 mojo descriptor.
+[INFO] ant mojo extractor found 0 mojo descriptor.
+[INFO] bsh mojo extractor found 0 mojo descriptor.
+[WARNING] Mojo check uses Plexus Component requirements (@Component annotation) for fields: [dependencyGraphBuilder, repoSystem, settingsDecrypter]
+[WARNING] Mojo update-only uses Plexus Component requirements (@Component annotation) for fields: [dependencyGraphBuilder, repoSystem, settingsDecrypter]
+[WARNING] Mojo purge uses Plexus Component requirements (@Component annotation) for fields: [dependencyGraphBuilder, repoSystem, settingsDecrypter]
+[WARNING] Mojo aggregate uses Plexus Component requirements (@Component annotation) for fields: [dependencyGraphBuilder, repoSystem, settingsDecrypter]
+[WARNING] Use JSR 330 annotations to inject dependencies instead.
+[INFO] 
+[INFO] --- plugin:3.16.0:descriptor (mojo-descriptor) @ dependency-check-maven ---
+[WARNING] 
+
+Some dependencies of Maven Plugins are expected to be in provided scope.
+Please make sure that dependencies listed below declared in POM
+have set '<scope>provided</scope>' as well.
+
+The following dependencies are in wrong scope:
+ * org.apache.maven:maven-xml-impl:jar:4.0.0-alpha-5:compile
+ * org.apache.maven:maven-api-xml:jar:4.0.0-alpha-5:compile
+ * org.apache.maven:maven-api-meta:jar:4.0.0-alpha-5:compile
+
+
+
+[INFO] Using 'UTF-8' encoding to read mojo source files.
+[INFO] java-annotations mojo extractor found 5 mojo descriptors.
+[INFO] java-javadoc mojo extractor found 0 mojo descriptor.
+[INFO] ant mojo extractor found 0 mojo descriptor.
+[INFO] bsh mojo extractor found 0 mojo descriptor.
+[WARNING] Mojo check uses Plexus Component requirements (@Component annotation) for fields: [dependencyGraphBuilder, repoSystem, settingsDecrypter]
+[WARNING] Mojo update-only uses Plexus Component requirements (@Component annotation) for fields: [dependencyGraphBuilder, repoSystem, settingsDecrypter]
+[WARNING] Mojo purge uses Plexus Component requirements (@Component annotation) for fields: [dependencyGraphBuilder, repoSystem, settingsDecrypter]
+[WARNING] Mojo aggregate uses Plexus Component requirements (@Component annotation) for fields: [dependencyGraphBuilder, repoSystem, settingsDecrypter]
+[WARNING] Use JSR 330 annotations to inject dependencies instead.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ dependency-check-maven ---
+[INFO] Copying 5 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ dependency-check-maven ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug deprecation release 11] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ dependency-check-maven ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- cyclonedx:2.9.3:makeBom (default) @ dependency-check-maven ---
+[INFO] CycloneDX: Resolving Dependencies
+[INFO] CycloneDX: Creating BOM version 1.6 with 84 component(s)
+[INFO] CycloneDX: Writing and validating BOM (JSON): D:\实习\DependencyCheck-13.1.0\maven\target\dependency-check-maven.cdx.json
+[INFO]            attaching as dependency-check-maven-13.1.0-cyclonedx.json
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ dependency-check-maven ---
+[INFO] Building jar: D:\实习\DependencyCheck-13.1.0\maven\target\dependency-check-maven-13.1.0.jar
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-integration-test) @ dependency-check-maven ---
+[INFO] failsafeArgLine set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\maven\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-invoker-test) @ dependency-check-maven ---
+[INFO] invoker.mavenOpts set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\maven\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- failsafe:3.6.1:integration-test (default) @ dependency-check-maven ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (default-report) @ dependency-check-maven ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- failsafe:3.6.1:verify (default) @ dependency-check-maven ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- spotbugs:4.10.5.0:spotbugs (default) @ dependency-check-maven ---
+[INFO] Done SpotBugs Analysis....
+[INFO] Skipping com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:spotbugs report goal
+[INFO] 
+[INFO] --- install:3.2.0:install (default-install) @ dependency-check-maven ---
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\maven\pom.xml to C:\Users\USER\.m2\repository\org\owasp\dependency-check-maven\13.1.0\dependency-check-maven-13.1.0.pom
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\maven\target\dependency-check-maven-13.1.0.jar to C:\Users\USER\.m2\repository\org\owasp\dependency-check-maven\13.1.0\dependency-check-maven-13.1.0.jar
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\maven\target\dependency-check-maven.cdx.json to C:\Users\USER\.m2\repository\org\owasp\dependency-check-maven\13.1.0\dependency-check-maven-13.1.0-cyclonedx.json
+[INFO] 
+[INFO] -----------------< org.owasp:dependency-check-plugin >------------------
+[INFO] Building Dependency-Check Plugin Archetype 13.1.0                  [7/7]
+[INFO]   from archetype\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ dependency-check-plugin ---
+[INFO] Deleting D:\实习\DependencyCheck-13.1.0\archetype\target
+[INFO] 
+[INFO] --- artifact:3.7.0:check-buildplan (default) @ dependency-check-plugin ---
+[INFO] No known issue in 13 plugins
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java) @ dependency-check-plugin ---
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-bytecode-version) @ dependency-check-plugin ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.dependency.EnforceBytecodeVersion passed
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ dependency-check-plugin ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-unit-test) @ dependency-check-plugin ---
+[INFO] surefireArgLine set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\archetype\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- dependency:3.11.0:properties (default) @ dependency-check-plugin ---
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ dependency-check-plugin ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 6 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ dependency-check-plugin ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ dependency-check-plugin ---
+[INFO] skip non existing resourceDirectory D:\实习\DependencyCheck-13.1.0\archetype\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ dependency-check-plugin ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ dependency-check-plugin ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- cyclonedx:2.9.3:makeBom (default) @ dependency-check-plugin ---
+[INFO] CycloneDX: Resolving Dependencies
+[INFO] CycloneDX: Creating BOM version 1.6 with 0 component(s)
+[INFO] CycloneDX: Writing and validating BOM (JSON): D:\实习\DependencyCheck-13.1.0\archetype\target\dependency-check-plugin.cdx.json
+[INFO]            attaching as dependency-check-plugin-13.1.0-cyclonedx.json
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ dependency-check-plugin ---
+[INFO] Building jar: D:\实习\DependencyCheck-13.1.0\archetype\target\dependency-check-plugin-13.1.0.jar
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-integration-test) @ dependency-check-plugin ---
+[INFO] failsafeArgLine set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\archetype\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (pre-invoker-test) @ dependency-check-plugin ---
+[INFO] invoker.mavenOpts set to -javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=D:\\实习\\DependencyCheck-13.1.0\\archetype\\target\\jacoco.exec,append=true
+[INFO] 
+[INFO] --- failsafe:3.6.1:integration-test (default) @ dependency-check-plugin ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (default-report) @ dependency-check-plugin ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- failsafe:3.6.1:verify (default) @ dependency-check-plugin ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- spotbugs:4.10.5.0:spotbugs (default) @ dependency-check-plugin ---
+[WARNING] No files found to generate report on. Check if compile phase has been run.
+[INFO] Skipping com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:spotbugs report goal
+[INFO] 
+[INFO] --- install:3.2.0:install (default-install) @ dependency-check-plugin ---
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\archetype\pom.xml to C:\Users\USER\.m2\repository\org\owasp\dependency-check-plugin\13.1.0\dependency-check-plugin-13.1.0.pom
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\archetype\target\dependency-check-plugin-13.1.0.jar to C:\Users\USER\.m2\repository\org\owasp\dependency-check-plugin\13.1.0\dependency-check-plugin-13.1.0.jar
+[INFO] Installing D:\实习\DependencyCheck-13.1.0\archetype\target\dependency-check-plugin.cdx.json to C:\Users\USER\.m2\repository\org\owasp\dependency-check-plugin\13.1.0\dependency-check-plugin-13.1.0-cyclonedx.json
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Dependency-Check 13.1.0:
+[INFO] 
+[INFO] Dependency-Check ................................... SUCCESS [ 12.401 s]
+[INFO] Dependency-Check Utils ............................. SUCCESS [ 11.027 s]
+[INFO] Dependency-Check Core .............................. SUCCESS [ 31.111 s]
+[INFO] Dependency-Check Command Line ...................... SUCCESS [ 10.633 s]
+[INFO] Dependency-Check Ant Task .......................... SUCCESS [ 10.990 s]
+[INFO] Dependency-Check Maven Plugin ...................... SUCCESS [ 14.782 s]
+[INFO] Dependency-Check Plugin Archetype .................. SUCCESS [  0.295 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:31 min
+[INFO] Finished at: 2026-12-16T17:24:37+08:00
+[INFO] ------------------------------------------------------------------------
+Build exit code = 0

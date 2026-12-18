@@ -1,0 +1,8 @@
+2026-12-16T18:37:41.3609453+08:00
+JAVA_HOME = C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot
+Source tag = v13.1.0
+Commit = 0cc68ad305576088be943ce5f5c3b9cd1f4f7f9d
+Data directory = D:\实习\dependency-check-data-13.1.0\TC-COMP-004-run-01
+Initial entries = 0
+dependency-check-cli version 13.1.0
+CLI exit code = 0

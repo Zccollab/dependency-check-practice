@@ -1,0 +1,2 @@
+dependency-check-cli version 13.1.0
+Version exit code = 0

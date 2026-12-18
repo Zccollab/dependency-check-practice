@@ -1,0 +1,32 @@
+2026-12-15T14:06:02.5613786+08:00
+========== Java Version ==========
+java : openjdk version "21.0.11" 2026-04-21 LTS
+所在位置 行:5 字符: 5
++     java -version
++     ~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (openjdk version "21.0.11" 2026-04-21 LTS:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+OpenJDK Runtime Environment Temurin-21.0.11+10 (build 21.0.11+10-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.11+10 (build 21.0.11+10-LTS, mixed mode, sharing)
+========== Java Compiler ==========
+javac 21.0.11
+========== JAVA_HOME ==========
+C:\Program Files\Eclipse Adoptium\jdk-21.0.11.10-hotspot
+========== Maven Version ==========
+Apache Maven 3.9.7 (8b094c9513efc1b9ce2d952b3b9c8eaedaf8cbf0)
+Maven home: D:\DevelopmentTools\apache-maven-3.9.7
+Java version: 21.0.11, vendor: Eclipse Adoptium, runtime: C:\Program Files\Eclipse Adoptium\jdk-21.0.11.10-hotspot
+Default locale: zh_CN, platform encoding: UTF-8
+OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
+========== Git Tag ==========
+v9.0.0
+========== Current Commit Hash ==========
+c12375ba837c2284cb75b2b50c37ab63a7d2a466
+========== Official Tag Commit Hash ==========
+c12375ba837c2284cb75b2b50c37ab63a7d2a466
+========== Git Working Tree ==========
+========== Build Files ==========
+pom.xml: True
+settings.xml: True
+core/pom.xml: True
